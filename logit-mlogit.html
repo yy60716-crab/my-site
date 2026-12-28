@@ -112,6 +112,12 @@
   .refs li span::before{content:"→ ";}
   footer{margin-top:60px;color:#b0a898;font-size:13px;text-align:center;}
   footer a{color:inherit;}
+  .formula{background:var(--surface);border:1px solid var(--line-2);border-radius:12px;padding:14px 16px;margin:14px 0 10px;overflow-x:auto;position:relative;}
+  .formula math{font-size:1.3em;}
+  .formula .f-tag{position:absolute;top:8px;left:12px;font-size:12px;color:var(--study-ink);background:var(--study);border-radius:999px;padding:0 8px;}
+  .formula mtd{padding:4px 2px;}
+  .formula math + math{margin-top:8px;}
+  .f-legend,.f-note{font-size:15px;color:var(--muted);}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -225,7 +231,14 @@
     </div>
 
     <h3>為什麼會這樣？</h3>
+
     <p>mlogit 內建一條規則，叫 <strong>IIA（Independence of Irrelevant Alternatives，無關選項獨立性）</strong>：任兩個選項之間的比例，不管多了或少了別的選項，都不會變。所以 mlogit 堅持開車 : 紅巴士還是 1 : 1，藍巴士又跟紅巴士一模一樣，就變成 1 : 1 : 1，每個 100 ÷ 3 ≈ 33%。開車從 50% 掉到 33%，等於以為「公車漆成藍色，就有 17% 的人不開車了」，很荒謬。</p>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mrow><mfrac><mrow><mrow><mi>P</mi><mo>(</mo><mtext>開車</mtext><mo>)</mo></mrow></mrow><mrow><mrow><mi>P</mi><mo>(</mo><mtext>紅巴士</mtext><mo>)</mo></mrow></mrow></mfrac><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mrow><msub><mi>V</mi><mtext>開車</mtext></msub></mrow></msup></mrow><mrow><msup><mi>e</mi><mrow><msub><mi>V</mi><mtext>紅巴士</mtext></msub></mrow></msup></mrow></mfrac></mrow></math></div>
+<ul class="f-legend">
+  <li><i>V</i>＝每個選項的吸引力（效用），<i>e</i><sup><i>V</i></sup> 是 mlogit 的寫法（第三關）。</li>
+  <li>右邊只有開車、紅巴士自己的吸引力，藍巴士加進來也碰不到這個比例，所以永遠是 1 : 1，這就是 IIA。</li>
+</ul>
+
 
     <h3>生活版：換成你熟悉的場景</h3>
     <h4>🍜 拉麵店</h4>
@@ -262,6 +275,14 @@
     <h3>為什麼不能用直線（OLS）？</h3>
     <p>機率有天花板和地板：讀再多，及格機率也不會超過 100%；完全不讀，也不會低於 0%。但直線會說「每多讀 1 小時都加一樣多」，加到後來就會算出超過 100% 或低於 0% 的機率，不可能。</p>
     <p>真實的樣子是 S 曲線：讀很少的那段是平的（怎麼讀都還不夠），讀很多的那段也是平的（早就及格了），只有中間陡。</p>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mrow><mtext>OLS：</mtext><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><mrow><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub><msub><mi>x</mi><mi>i</mi></msub></mrow></mrow></mrow></math><math display="block"><mrow><mtext>logit：</mtext><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mo>(</mo><mrow><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub><msub><mi>x</mi><mi>i</mi></msub></mrow><mo>)</mo></mrow></msup></mrow></mrow></mfrac></mrow></mrow></math></div>
+<ul class="f-legend">
+  <li><i>P</i><sub><i>i</i></sub>＝第 <i>i</i> 個人的及格機率、<i>x</i><sub><i>i</i></sub>＝讀書時間。</li>
+  <li>OLS 是一條直線，<i>x</i> 夠大或夠小就會算出超過 1 或低於 0。</li>
+  <li>logit 用 <i>e</i> 包起來，不管 <i>x</i> 多大多小，答案都卡在 0 到 1 之間，畫出來就是 S 曲線。</li>
+  <li>同一條式子也可以寫成 ln(<i>P</i> ÷ (1 − <i>P</i>)) ＝ <i>β</i><sub>0</sub> ＋ <i>β</i><sub>1</sub><i>x</i>：勝算取 ln 之後才是直線，所以係數不能直接讀成「多幾 %」。</li>
+</ul>
+
 
     <div class="widget">
       <p class="widget-hint">🎮 拉動讀書時間，看金色線段（再多讀 1 小時多出來的及格機率）在哪裡最長；勾選「顯示直線」看 OLS 怎麼撞穿 0% 和 100%。</p>
@@ -538,6 +559,13 @@ margins, dydx(hours)      <span class="c">// 平均多讀 1 小時，及格機�
 
     <h3>Stata 結果怎麼讀：先挑一個基準</h3>
     <p>因為三個機率綁在一起（加起來永遠 100%），Stata 沒辦法把三個選項各自單獨估，所以會先挑一個選項當「基準」，其他選項都拿去跟它比，有點像對照組。拿「不買」當基準，會看到兩組係數：</p>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mrow><mrow><mi>P</mi><mo>(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><mi>j</mi><mo>)</mo></mrow><mrow><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mrow><mrow><msub><mi>β</mi><mrow><mi>j</mi><mn>0</mn></mrow></msub><mo>+</mo><msub><mi>β</mi><mrow><mi>j</mi><mn>1</mn></mrow></msub><msub><mi>x</mi><mi>i</mi></msub></mrow></mrow></msup></mrow><mrow><mrow><munder><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow></munder><msup><mi>e</mi><mrow><mrow><msub><mi>β</mi><mrow><mi>k</mi><mn>0</mn></mrow></msub><mo>+</mo><msub><mi>β</mi><mrow><mi>k</mi><mn>1</mn></mrow></msub><msub><mi>x</mi><mi>i</mi></msub></mrow></mrow></msup></mrow></mrow></mfrac></mrow></mrow></math><math display="block"><mrow><mrow><mi>ln</mi><mo>(</mo><mfrac><mrow><mrow><mi>P</mi><mo>(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><mi>j</mi><mo>)</mo></mrow></mrow><mrow><mrow><mi>P</mi><mo>(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mo>)</mo></mrow></mrow></mfrac><mo>)</mo></mrow><mrow><mo>=</mo><mrow><msub><mi>β</mi><mrow><mi>j</mi><mn>0</mn></mrow></msub><mo>+</mo><msub><mi>β</mi><mrow><mi>j</mi><mn>1</mn></mrow></msub><msub><mi>x</mi><mi>i</mi></msub></mrow></mrow></mrow></math></div>
+<ul class="f-legend">
+  <li><i>j</i>＝0 不買、1 熱飲、2 冰飲；<i>x</i><sub><i>i</i></sub>＝氣溫。</li>
+  <li>第一行的分母把三個選項加起來，所以三個機率加總一定是 1。</li>
+  <li>基準「不買」的係數固定是 0，所以 Stata 只給熱飲、冰飲兩組係數；第二行就是每組係數的意思：都是「跟不買比」。</li>
+</ul>
+
     <div class="table-wrap">
       <table>
         <thead><tr><th>比較</th><th>氣溫的係數</th><th>白話</th></tr></thead>
@@ -598,6 +626,13 @@ margins, dydx(temp)                 <span class="c">// 三個選項各自的機�
         <text x="628" y="88" text-anchor="end" class="ax">隱藏的實力分數（越往右越高）→</text>
       </svg>
     </figure>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mrow><msup><msub><mi>y</mi><mi>i</mi></msub><mo>*</mo></msup><mrow><mo>=</mo><mi>β</mi><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub></mrow></mrow></math><math display="block"><mrow><msub><mi>y</mi><mi>i</mi></msub><mrow><mo>=</mo><mtext>不及格</mtext><mo>(</mo><msup><msub><mi>y</mi><mi>i</mi></msub><mo>*</mo></msup><mo>≤</mo><msub><mi>κ</mi><mn>1</mn></msub><mo>)</mo><mo>、</mo><mtext>及格</mtext><mo>(</mo><msub><mi>κ</mi><mn>1</mn></msub><mo>&lt;</mo><msup><msub><mi>y</mi><mi>i</mi></msub><mo>*</mo></msup><mo>≤</mo><msub><mi>κ</mi><mn>2</mn></msub><mo>)</mo><mo>、</mo><mtext>高分</mtext><mo>(</mo><msup><msub><mi>y</mi><mi>i</mi></msub><mo>*</mo></msup><mo>&gt;</mo><msub><mi>κ</mi><mn>2</mn></msub><mo>)</mo></mrow></mrow></math><math display="block"><mrow><mrow><mi>P</mi><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>≤</mo><mi>j</mi><mo>)</mo></mrow><mrow><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mo>(</mo><msub><mi>κ</mi><mi>j</mi></msub><mo>−</mo><mi>β</mi><msub><mi>x</mi><mi>i</mi></msub><mo>)</mo></mrow></msup></mrow></mrow></mfrac></mrow></mrow></math></div>
+<ul class="f-legend">
+  <li><i>y</i><sub><i>i</i></sub><sup>*</sup>＝看不到的實力分數；<i>x</i><sub><i>i</i></sub>＝讀書時間。</li>
+  <li><i>κ</i><sub>1</sub>、<i>κ</i><sub>2</sub>＝兩道門檻（Stata 輸出裡的 /cut1、/cut2），所有人都一樣。</li>
+  <li>只有一個 <i>β</i>：讀書時間把整條實力分數往上推，三個等級的機率跟著一起搬家。</li>
+</ul>
+
     <ul>
       <li><strong>讀越多，實力分數越往右</strong>；門檻不會動。</li>
       <li>同樣讀 5 小時的人，實力也有高有低（有人考前失眠、有人剛好猜對），所以是一整座山，不是一個點。</li>

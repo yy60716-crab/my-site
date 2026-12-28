@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>工具變數（IV）</title>
+<meta name="description" content="用 Wright 的奶油和亞麻籽、12 週高麗菜、紐約魚市場學工具變數（IV）：四關教學、3 個互動元件、20 題動動腦、Stata 16 實作">
+<style>
+  :root{
+    color-scheme:light only;
+    --paper:#faf8f4;
+    --surface:#fff;
+    --ink:#2d2a26;
+    --muted:#6f685d;
+    --faint:#9a9284;
+    --line:#ece7de;
+    --line-2:#ddd6ca;
+    --study:#f0f5f2;
+    --study-line:#dde9e2;
+    --study-ink:#3d6b52;
+    --key:#fdf6e6;
+    --key-line:#efdfb8;
+    --code-bg:#2f2b27;
+    --code-ink:#f1ece4;
+  }
+  html{background:var(--paper);}
+  *{box-sizing:border-box;}
+  body{
+    font-family:"Microsoft JhengHei","微軟正黑體",system-ui,sans-serif;
+    max-width:820px;margin:0 auto;padding:40px 16px 56px;
+    color:var(--ink);background:var(--paper);line-height:1.8;font-size:16px;
+  }
+  @media (min-width:600px){ body{padding:56px 24px;} }
+  a{color:var(--study-ink);}
+  .back{display:inline-block;font-size:14px;color:var(--faint);text-decoration:none;margin-bottom:28px;}
+  .back:hover{color:var(--ink);}
+  header{margin-bottom:36px;}
+  .eyebrow{font-size:13px;color:var(--study-ink);letter-spacing:.05em;margin:0 0 6px;}
+  h1{font-size:30px;line-height:1.35;margin:0 0 10px;text-wrap:balance;}
+  .sub{color:var(--muted);font-size:16px;margin:0;}
+
+  nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:48px;}
+  nav.toc strong{font-size:14px;color:var(--faint);font-weight:600;}
+  nav.toc ol{margin:6px 0 0;padding-left:1.4em;}
+  nav.toc a{text-decoration:none;}
+  nav.toc a:hover{text-decoration:underline;}
+
+  section.stage{margin-bottom:64px;scroll-margin-top:24px;}
+  .stage-tag{display:inline-block;font-size:12px;font-weight:600;color:var(--study-ink);
+    background:var(--study);border:1px solid var(--study-line);border-radius:20px;padding:1px 10px;margin-bottom:8px;}
+  h2{font-size:24px;line-height:1.4;margin:0 0 20px;text-wrap:balance;}
+  h3{font-size:18px;margin:32px 0 8px;}
+  h4{font-size:16px;margin:24px 0 6px;color:var(--muted);}
+  p{margin:0 0 14px;}
+  ul,ol{margin:0 0 14px;padding-left:1.4em;}
+  li{margin-bottom:4px;}
+
+  .table-wrap{overflow-x:auto;margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;}
+  th,td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#f6f3ed;font-weight:600;white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  td.hl{background:var(--key);font-weight:600;}
+  #sum td:first-child{white-space:nowrap;font-weight:600;}
+  .note{font-size:13px;color:var(--faint);margin-top:-10px;}
+
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:14px 16px;
+    overflow-x:auto;font-size:14px;line-height:1.7;margin:14px 0 18px;}
+  code{font-family:"Cascadia Mono",Consolas,ui-monospace,monospace;}
+  :not(pre)>code{background:#f1ede5;border-radius:5px;padding:.1em .4em;font-size:.9em;}
+  pre .c{color:#a9a193;}
+
+  .key{background:var(--key);border:1px solid var(--key-line);border-radius:12px;padding:14px 18px;margin:20px 0;font-weight:600;}
+  .key::before{content:"📌 一句話重點";display:block;font-size:13px;color:#9b7a2e;font-weight:600;margin-bottom:2px;}
+  .aside{background:var(--study);border:1px solid var(--study-line);border-radius:12px;padding:14px 18px;margin:16px 0 20px;}
+  .aside > strong:first-child{display:block;margin-bottom:4px;}
+  .aside p:last-child{margin-bottom:0;}
+
+  .cutline{margin:14px 0 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px 6px;}
+  .cutline svg{display:block;width:100%;height:auto;}
+  .cutline text{font-family:inherit;}
+  .cutline .cut{font-size:14px;font-weight:600;fill:#2d2a26;}
+  .cutline .bd{font-size:15px;font-weight:600;fill:#2d2a26;}
+  .cutline .ax{font-size:13px;fill:#8a8378;}
+  #sum .table-wrap.wide{width:min(1080px,calc(100vw - 32px));margin-left:calc(50% - min(540px,50vw - 16px));}
+  #sum .table-wrap.wide code{white-space:nowrap;}
+  .term{margin:-10px 0 18px;color:var(--muted);font-size:15px;}
+  .term b{color:var(--ink);}
+  .pat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0 8px;}
+  .pat{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;}
+  .pat svg{display:block;width:100%;height:auto;}
+  .pat svg text.t{font-family:inherit;font-size:9px;fill:#9a9284;}
+  .pat .z{stroke:#ddd6ca;stroke-width:1;}
+  .pat .ev{stroke:#C07A2C;stroke-width:1.2;stroke-dasharray:4 3;}
+  .pat .ci{stroke:#4E6E86;stroke-width:1.8;opacity:.4;}
+  .pat .pt{fill:#4E6E86;}
+  .pat figcaption b{display:block;font-size:14px;margin-top:4px;}
+  .pat figcaption span{display:block;font-size:13px;color:var(--muted);line-height:1.5;}
+  .pat.ok .pt{fill:#4F7A61;} .pat.ok .ci{stroke:#4F7A61;}
+  .pat.warn .pt{fill:#C07A2C;} .pat.warn .ci{stroke:#C07A2C;}
+  .pat.bad .pt{fill:#A8452F;} .pat.bad .ci{stroke:#A8452F;}
+  .pat.mute .pt{fill:#8a8378;} .pat.mute .ci{stroke:#8a8378;}
+  .play-h{font-size:18px;margin:34px 0 4px;}
+  .play-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:12px 0 8px;}
+  .play-grid .playcard{margin:0;height:100%;display:flex;flex-direction:column;}
+  .play-grid .pc-tag{align-self:flex-start;}
+  .play-grid .pc-go{margin-top:auto;padding-top:14px;}
+  .playcard{display:block;text-decoration:none;color:inherit;background:var(--study);
+    border:1px solid var(--study-line);border-radius:16px;padding:20px 22px;margin:28px 0 8px;
+    transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;}
+  .playcard:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.07);border-color:#c3ddce;}
+  .pc-tag{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:var(--study-ink);
+    border-radius:20px;padding:2px 11px;margin-bottom:10px;}
+  .pc-title{display:block;font-size:20px;font-weight:700;line-height:1.35;}
+  .pc-desc{display:block;font-size:15px;color:var(--muted);margin-top:6px;}
+  .pc-list{display:block;font-size:14px;color:var(--faint);margin-top:8px;}
+  .pc-go{display:inline-block;margin-top:14px;font-size:15px;font-weight:600;color:var(--study-ink);}
+  .widget{margin:18px 0 22px;}
+  .widget-hint{font-size:14px;color:var(--muted);margin:0 0 8px;}
+
+  .quiz{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--study-ink);
+    border-radius:12px;margin:22px 0;overflow:hidden;}
+  .quiz .q{padding:14px 18px 4px;}
+  .quiz .q b{display:block;font-size:13px;color:var(--study-ink);margin-bottom:2px;}
+  .quiz .q p{margin:0;}
+  .quiz summary{cursor:pointer;list-style:none;padding:8px 18px 14px;font-size:15px;color:var(--study-ink);font-weight:600;}
+  .quiz summary::-webkit-details-marker{display:none;}
+  .quiz summary::before{content:"▸ ";}
+  .quiz details[open] summary::before{content:"▾ ";}
+  .quiz summary:focus-visible{outline:2px solid var(--study-ink);outline-offset:-2px;}
+  .quiz .a{padding:12px 18px 14px;border-top:1px dashed var(--line-2);background:#fbfaf7;}
+  .quiz .a p:last-child{margin-bottom:0;}
+
+  .refs{border-top:1px solid var(--line);padding-top:28px;margin-top:8px;scroll-margin-top:24px;}
+  .refs h2{font-size:18px;margin-bottom:8px;}
+  .refs-note{font-size:14px;color:var(--muted);}
+  .refs ol{font-size:14px;line-height:1.7;color:var(--muted);padding-left:1.6em;}
+  .refs li{margin-bottom:10px;}
+  .refs li span{display:block;font-size:12.5px;color:var(--faint);}
+  .refs li span::before{content:"→ ";}
+  footer{margin-top:60px;color:#b0a898;font-size:13px;text-align:center;}
+  footer a{color:inherit;}
+
+  pre{white-space:pre;background:#f6f3ed;color:var(--ink);border:1px solid var(--line-2);}
+  .dl{background:var(--study);border:1px solid var(--study-line);border-radius:10px;padding:8px 16px;text-decoration:none;}
+  .dl:hover{border-color:#c3ddce;}
+  details.out{background:var(--surface);border:1px solid var(--line-2);border-radius:12px;margin:14px 0 18px;}
+  details.out summary{cursor:pointer;list-style:none;padding:10px 16px;font-size:15px;font-weight:600;color:var(--study-ink);}
+  details.out summary::-webkit-details-marker{display:none;}
+  details.out summary::before{content:"▸ ";}
+  details.out[open] summary::before{content:"▾ ";}
+  details.out summary:focus-visible{outline:2px solid var(--study-ink);outline-offset:-2px;border-radius:12px;}
+  details.out pre{margin:0 10px 10px;}
+  details.out .shot{margin:0 10px 10px;}
+  pre .w2{display:inline-block;width:2ch;text-align:center;}
+  .shot{margin:14px 0 18px;}
+  .shot img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#fff;}
+  .dl{display:inline-block;margin:0 0 18px;font-weight:600;}
+  .key.mn::before{content:"📌 口訣";}
+  .terms .table-wrap{margin:8px 0 2px;}
+  .terms td:first-child{white-space:nowrap;}
+  details.fold .fold-body{padding:0 18px 4px;}
+  details.fold .fold-body ul{margin-top:0;}
+  .formula{background:var(--surface);border:1px solid var(--line-2);border-radius:12px;padding:14px 16px;margin:14px 0 10px;overflow-x:auto;position:relative;}
+  .formula math{font-size:1.3em;}
+  .formula .f-tag{display:inline-block;font-size:12px;color:var(--study-ink);background:var(--study);border-radius:999px;padding:0 8px;margin-bottom:2px;}
+  .formula mtd{padding:4px 2px;}
+  .f-legend,.f-note{font-size:15px;color:var(--muted);}
+  .terms h3{margin-top:0;}
+  .terms{margin-bottom:56px;}
+.formula mi.bar{border-top:.09em solid currentColor;padding-top:.06em}
+  .pager{display:flex;gap:12px;margin:48px 0 0;}
+  .pager a{flex:0 1 calc(50% - 6px);display:flex;align-items:center;min-height:52px;padding:10px 18px;background:var(--study);border:1px solid var(--study-line);border-radius:12px;text-decoration:none;font-size:15px;font-weight:600;line-height:1.5;}
+  .pager a:hover{border-color:#c3ddce;}
+  .pager a:focus-visible{outline:2px solid var(--study-ink);outline-offset:2px;}
+  .pager .next{margin-left:auto;justify-content:flex-end;text-align:right;}
+  @media (max-width:560px){ .pager{flex-direction:column;} .pager a{flex:none;width:100%;} }
+  .pager + footer{margin-top:36px;}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+  <a class="back" href="index.html">← 回學習筆記</a>
+
+  <header>
+    <p class="eyebrow">計量分析方法</p>
+    <h1>工具變數 IV</h1>
+    <p class="sub">價格和數量互相影響、分不清誰影響誰的時候，找一個只推一邊的「工具」</p>
+  </header>
+  <p class="term"><b>IV</b>＝工具變數（<i>Instrumental Variable</i>）；<b>2SLS</b>＝兩階段最小平方法（<i>Two-Stage Least Squares</i>）</p>
+
+<nav class="toc" aria-label="目錄">
+  <strong>目錄</strong>
+  <ol>
+    <li><a href="#terms">名詞小卡</a></li>
+    <li><a href="#s1">第一關｜經典案例：Wright（1928）的奶油和亞麻籽</a></li>
+    <li><a href="#s2">第二關｜核心觀念</a></li>
+    <li><a href="#s3">第三關｜五個步驟：12 週高麗菜</a></li>
+    <li><a href="#s4">第四關｜Stata 實作：紐約魚市場</a></li>
+    <li><a href="#myth">常見誤會</a></li>
+    <li><a href="#sum">總整理</a></li>
+    <li><a href="#extra">補充｜Wright 的另一種算法、延伸閱讀、下一站 RDD</a></li>
+    <li><a href="#refs">參考資料</a></li>
+  </ol>
+</nav>
+
+<section class="terms" id="terms">
+<h3>名詞小卡</h3>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>名詞</th><th>英文全名</th><th>一句話定義</th></tr></thead>
+    <tbody>
+      <tr><td>OLS</td><td>普通最小平方法（Ordinary Least Squares）</td><td>一般的迴歸：找一條離所有點最近的線。X 跟沒放進模型的東西有關時，答案會歪</td></tr>
+      <tr><td>內生性</td><td>Endogeneity</td><td>X 跟「沒放進模型的東西」有關，OLS 會把那些東西的影響算到 X 頭上</td></tr>
+      <tr><td>IV</td><td>工具變數（Instrumental Variable）</td><td>一個會推動 X、但不會直接影響 Y 的變數；只用它推出來的變動估 X 的效果</td></tr>
+      <tr><td>相關性</td><td>Relevance</td><td>工具的第一個條件：要推得動 X</td></tr>
+      <tr><td>排除限制</td><td>Exclusion restriction</td><td>工具的第二個條件：只能經過 X 影響 Y，不能走別條路</td></tr>
+      <tr><td>2SLS</td><td>兩階段最小平方法（Two-Stage Least Squares）</td><td>算 IV 最常用的方法：先用工具預測 X，再用預測的 X 估效果</td></tr>
+      <tr><td>第一階段</td><td>First stage</td><td>工具推動 X 多少（拿工具對 X 跑迴歸）</td></tr>
+      <tr><td>簡化式</td><td>Reduced form</td><td>工具推動 Y 多少（直接拿工具對 Y 跑迴歸）</td></tr>
+      <tr><td>弱工具</td><td>Weak instrument</td><td>工具推得動 X，但推得很少，算出來的答案會亂跳</td></tr>
+      <tr><td>LATE</td><td>局部平均處理效果（Local Average Treatment Effect）</td><td>IV 估到的是「被工具推動的那群人」的平均效果，不一定是所有人的</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<!-- ============ 第一關 ============ -->
+<section class="stage" id="s1">
+<span class="stage-tag">第一關</span>
+<h2>經典案例：Wright（1928）的奶油和亞麻籽</h2>
+<div class="aside">
+<strong>這個案例的來頭</strong>
+<p>1928 年，美國經濟學家 Philip G. Wright 出版《動植物油的關稅》（<i>The Tariff on Animal and Vegetable Oils</i>）。書的前 285 頁鉅細靡遺地講各種油，最後的附錄 B 卻做了一件劃時代的事：用今天叫「工具變數」的方法，估出奶油和亞麻籽的供給、需求彈性。Stock 和 Trebbi（2003）說，這是目前已知最早用工具變數解決「識別問題」的紀錄。2025 年，Econometrics Journal 把附錄 B 重新排版刊出。</p>
+</div>
+<h3>① Wright 想回答什麼：加關稅會怎樣</h3>
+<p>Wright 想知道：對進口的奶油、亞麻籽加關稅，價格會漲多少、國內產量會多多少、進口會少多少？他推出來的公式裡，答案都要靠兩個數字：供給彈性和需求彈性。</p>
+<p><strong>彈性（elasticity）</strong>：價格變動 1%，數量變動幾 %。需求彈性 −0.62 的意思是：價格漲 1%，大家少買 0.62%。</p>
+<h3>② 難題：只有價格和數量，畫不出需求線</h3>
+<p>資料只有每年的價格和數量，可是每一個點都是「供給線和需求線的交點」，看不出哪條線長什麼樣子。這叫<strong>識別問題（identification problem）</strong>：資料裡兩條線的影響混在一起，分不出來。</p>
+<ul>
+  <li><strong>Moore 的怪需求線</strong>：Moore（1914）拿生鐵的價格和數量畫線，得到一條往右上斜的「需求線」，好像越貴大家買越多。Philip Wright 1915 年寫書評指出：這條線比較可能是供給線。</li>
+  <li><strong>情人節玫瑰</strong>（教學用假設例子）：平常一朵 30 元、花店賣 100 朵；情人節一朵 80 元、賣 500 朵。又貴又賣得多，不是大家喜歡貴的花，而是情人節那天「需求」整條往右移，供給線沒動，兩個點描出的是供給線。</li>
+</ul>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th></th><th>價格</th><th>賣出</th><th>誰在動</th></tr></thead>
+    <tbody>
+      <tr><td>平常日</td><td>30 元</td><td>100 朵</td><td>—</td></tr>
+      <tr><td>情人節</td><td>80 元</td><td>500 朵</td><td>需求往右移</td></tr>
+      <tr><td>兩點連起來</td><td>往右上斜</td><td></td><td>描出供給線</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Wright 在附錄 B 用圖說明：只有需求線在動，點描出供給線；只有供給線在動，點描出需求線；兩條都在動，什麼都描不出來，而且這種情況最常見。所以光有價格和數量是不夠的。</p>
+<div class="widget">
+  <p class="widget-hint">🎮 按三個按鈕，看哪條線站著不動，點就描出那條線</p>
+<div class="iv-sd" id="iv-sd">
+<style>
+.iv-sd{--ink:#2d2a26;--muted:#6f685d;--line:#ece7de;--surface:#ffffff;--soft:#f6f3ed;--sea:#4E6E86;--warn:#C07A2C;--bad:#A8452F;color:var(--ink);font-variant-numeric:tabular-nums}
+.iv-sd .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 8px 8px 0;vertical-align:top}
+.iv-sd .seg button{font:inherit;font-size:14px;padding:6px 12px;border:0;background:var(--surface);color:var(--muted);cursor:pointer}
+.iv-sd .seg button[aria-pressed="true"]{background:var(--sea);color:var(--surface)}
+.iv-sd .again{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer;margin-bottom:8px}
+.iv-sd button:focus-visible{outline:2px solid var(--warn);outline-offset:-2px}
+.iv-sd .lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin:0 0 4px}
+.iv-sd .sw{display:inline-block;width:14px;height:0;border-top:3px solid;margin-right:5px;vertical-align:3px}
+.iv-sd .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink);margin-right:5px;vertical-align:0}
+.iv-sd svg{display:block;width:100%;height:auto}
+.iv-sd svg text{font-family:inherit}
+.iv-sd .tick{font-size:12px;fill:var(--muted)}
+.iv-sd .out{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:15px;line-height:1.8;margin-top:6px}
+.iv-sd .fine{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+.iv-sd .play{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer;margin:0 0 8px 8px}
+.iv-sd .play[aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:var(--surface)}
+.iv-sd .dn{font-size:12px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:#faf8f4;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.iv-sd circle{cursor:pointer}
+.iv-sd .days{font-size:14px;color:var(--muted);margin:0 0 4px}
+@media (max-width:560px){.iv-sd .tick{font-size:20px}.iv-sd .dn{font-size:18px}}
+</style>
+<div class="seg" role="group" aria-label="哪一條線在動">
+  <button type="button" data-m="d" aria-pressed="true">只動需求（情人節玫瑰）</button>
+  <button type="button" data-m="s" aria-pressed="false">只動供給（颱風高麗菜）</button>
+  <button type="button" data-m="b" aria-pressed="false">兩條都動（平常日子）</button>
+</div>
+<button type="button" class="again" id="iv-sd-again">換一批日子</button><button type="button" class="play" id="iv-sd-play" aria-pressed="false">▶ 一天一天看</button>
+<div class="lg">
+  <span><i class="sw" style="border-color:#4E6E86"></i>需求線</span>
+  <span><i class="sw" style="border-color:#C07A2C"></i>供給線</span>
+  <span><i class="dot"></i>每天的成交點（價格, 數量）</span>
+  <span><i class="sw" style="border-color:#A8452F;border-top-style:dashed"></i>把點連起來的線（OLS）</span>
+</div>
+<p class="days" id="iv-sd-days"></p>
+<svg id="iv-sd-svg" viewBox="0 0 640 350" role="img" aria-label="供需線模擬"></svg>
+<div class="out" id="iv-sd-out" aria-live="polite"></div>
+<p class="fine">示意圖，線和點都是教學用假設例子。直軸是價格、橫軸是數量（經濟學供需圖的習慣）。圖上一共 8 天：每個黑點是一天的成交點，旁邊的數字是第幾天；細線是那一天的需求線、供給線（一天一組）。粗線是站著不動的那條。點一下黑點，或按「一天一天看」，就只亮那一天的兩條線。需求線真正的斜率是 −0.6、供給線是 +0.6；紅色虛線是拿這些成交點跑 OLS 畫出來的線。</p>
+<script>
+(function(){
+  var root = document.getElementById('iv-sd');
+  if (!root) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  function q(s){ return root.querySelector(s); }
+  function el(tag, attrs, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // 教學用假設例子：需求 P = 80 − 0.6Q + d，供給 P = 20 + 0.6Q + s
+  var N = 8, SH = 24;
+  var X0 = 56, X1 = 620, YB = 300, YT = 16;
+  function sx(Q){ return X0 + (X1 - X0) * Q / 100; }
+  function sy(P){ return YB - (YB - YT) * P / 100; }
+  function rng(seed){
+    return function(){
+      seed = (seed + 0x6D2B79F5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  var mode = 'd', batch = 1, hl = -1, timer = null;
+  function days(){
+    var r = rng(batch * 7919), out = [];
+    for (var i = 0; i < N; i++) {
+      var d = (r() * 2 - 1) * SH, s = (r() * 2 - 1) * SH;
+      if (mode === 'd') s = 0;
+      if (mode === 's') d = 0;
+      var Q = (60 + d - s) / 1.2;
+      out.push({ d: d, s: s, Q: Q, P: 20 + 0.6 * Q + s });
+    }
+    return out;
+  }
+  function fit(pts){
+    var mq = 0, mp = 0, i;
+    for (i = 0; i < pts.length; i++) { mq += pts[i].Q; mp += pts[i].P; }
+    mq /= pts.length; mp /= pts.length;
+    var sqq = 0, sqp = 0;
+    for (i = 0; i < pts.length; i++) { sqq += (pts[i].Q - mq) * (pts[i].Q - mq); sqp += (pts[i].Q - mq) * (pts[i].P - mp); }
+    var b = sqp / sqq;
+    return { b: b, a: mp - b * mq };
+  }
+  function line(svg, a, b, color, width, op, dash){
+    var attrs = { x1: sx(0), y1: sy(a), x2: sx(100), y2: sy(a + b * 100), stroke: color, 'stroke-width': width, opacity: op, 'clip-path': 'url(#iv-sd-clip)' };
+    if (dash) attrs['stroke-dasharray'] = dash;
+    svg.appendChild(el('line', attrs));
+  }
+  function sgn(v){ return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(2); }
+
+  function render(){
+    var svg = q('#iv-sd-svg');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var defs = el('defs', {});
+    var cp = el('clipPath', { id: 'iv-sd-clip' });
+    cp.appendChild(el('rect', { x: X0, y: YT, width: X1 - X0, height: YB - YT }));
+    defs.appendChild(cp);
+    svg.appendChild(defs);
+    [25, 50, 75].forEach(function(t){
+      svg.appendChild(el('line', { x1: X0, x2: X1, y1: sy(t), y2: sy(t), stroke: '#ece7de', 'stroke-dasharray': '3 3' }));
+      svg.appendChild(el('line', { x1: sx(t), x2: sx(t), y1: YT, y2: YB, stroke: '#ece7de', 'stroke-dasharray': '3 3' }));
+    });
+    svg.appendChild(el('line', { x1: X0, x2: X1, y1: YB, y2: YB, stroke: '#8a8378' }));
+    svg.appendChild(el('line', { x1: X0, x2: X0, y1: YT, y2: YB, stroke: '#8a8378' }));
+    svg.appendChild(el('text', { 'class': 'tick', x: X1, y: YB + 26, 'text-anchor': 'end' }, '數量 →'));
+    svg.appendChild(el('text', { 'class': 'tick', x: X0 - 8, y: YT + 12, 'text-anchor': 'end' }, '價格'));
+    svg.appendChild(el('text', { 'class': 'tick', x: X0 - 8, y: YT + 30, 'text-anchor': 'end' }, '↑'));
+
+    var pts = days();
+    pts.forEach(function(p, i){
+      var on = hl === i, w = on ? 2.4 : 1.2, op = hl === -1 ? 0.35 : (on ? 1 : 0.07);
+      if (mode !== 's') line(svg, 80 + p.d, -0.6, '#4E6E86', w, op);
+      if (mode !== 'd') line(svg, 20 + p.s, 0.6, '#C07A2C', w, op);
+    });
+    if (mode === 'd') line(svg, 20, 0.6, '#C07A2C', 3, 1);
+    if (mode === 's') line(svg, 80, -0.6, '#4E6E86', 3, 1);
+
+    var f = fit(pts);
+    var qs = pts.map(function(p){ return p.Q; });
+    var lo = Math.max(0, Math.min.apply(null, qs) - 8), hi = Math.min(100, Math.max.apply(null, qs) + 8);
+    svg.appendChild(el('line', { x1: sx(lo), y1: sy(f.a + f.b * lo), x2: sx(hi), y2: sy(f.a + f.b * hi), stroke: '#A8452F', 'stroke-width': 2.5, 'stroke-dasharray': '7 5', 'clip-path': 'url(#iv-sd-clip)' }));
+
+    // 數字標籤：點擠在一起時，換到右上、右下、左上、左下…第一個不會疊到別的數字或黑點的位置
+    var FS = (window.matchMedia && window.matchMedia('(max-width:560px)').matches) ? 18 : 12, LW = 0.62 * FS;
+    var dots = pts.map(function(p){ return { x: sx(p.Q), y: sy(p.P) }; }), placed = [];
+    var OFF = [[8, -8], [8, 8 + FS], [-8 - LW, -8], [-8 - LW, 8 + FS], [8, -8 - FS], [8, 8 + 2 * FS], [-8 - LW, -8 - FS], [-8 - LW, 8 + 2 * FS]];
+    function hit(b){
+      var k;
+      for (k = 0; k < placed.length; k++) { var o = placed[k]; if (b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0) return true; }
+      for (k = 0; k < dots.length; k++) { var d = dots[k]; if (d.x > b.x0 - 6 && d.x < b.x1 + 6 && d.y > b.y0 - 6 && d.y < b.y1 + 6) return true; }
+      return false;
+    }
+    function place(i){
+      var b = null;
+      for (var k = 0; k < OFF.length && !b; k++) {
+        var tx = dots[i].x + OFF[k][0], ty = dots[i].y + OFF[k][1];
+        var c = { x0: tx, y0: ty - 0.8 * FS, x1: tx + LW, y1: ty + 0.2 * FS, tx: tx, ty: ty };
+        if (!hit(c)) b = c;
+      }
+      if (!b) { var tx0 = dots[i].x + 8, ty0 = dots[i].y - 8; b = { x0: tx0, y0: ty0 - 0.8 * FS, x1: tx0 + LW, y1: ty0 + 0.2 * FS, tx: tx0, ty: ty0 }; }
+      placed.push(b);
+      return b;
+    }
+    pts.forEach(function(p, i){
+      var dim = hl !== -1 && hl !== i;
+      var c = el('circle', { cx: sx(p.Q), cy: sy(p.P), r: hl === i ? 8 : 6, fill: '#2d2a26', stroke: '#ffffff', 'stroke-width': 2, opacity: dim ? 0.25 : 1 });
+      c.appendChild(el('title', {}, '第 ' + (i + 1) + ' 天：價格 ' + p.P.toFixed(0) + '、數量 ' + p.Q.toFixed(0)));
+      c.addEventListener('click', function(){ stop(); hl = hl === i ? -1 : i; render(); });
+      svg.appendChild(c);
+      var lb = place(i);
+      var t = el('text', { 'class': 'dn', x: lb.tx, y: lb.ty, opacity: dim ? 0.25 : 1 }, String(i + 1));
+      svg.appendChild(t);
+    });
+    var who = mode === 'd' ? '每一天的需求線都在不同位置（8 條細藍線），供給線只有一條、站著不動'
+            : mode === 's' ? '每一天的供給線都在不同位置（8 條細橘線），需求線只有一條、站著不動'
+            : '每一天的需求線、供給線都在不同位置（8 條細藍線＋8 條細橘線）';
+    q('#iv-sd-days').innerHTML = hl === -1
+      ? '圖上是 <b>8 天</b>的資料：' + who + '。每個黑點是那一天兩條線的交點。'
+      : '<b>第 ' + (hl + 1) + ' 天</b>：只亮這一天的' + (mode === 's' ? '供給線' : mode === 'd' ? '需求線' : '需求線和供給線') + '，黑點就是它們的交點（價格 ' + pts[hl].P.toFixed(0) + '、數量 ' + pts[hl].Q.toFixed(0) + '）。再點一次黑點回到 8 天全部。';
+
+    var msg;
+    if (mode === 'd') {
+      msg = '<b>只有需求在動</b>（情人節大家搶著買），供給線站著不動。每天的成交點全落在供給線上，連出來的線斜率 ' + sgn(f.b) + '，往右上斜，描出的是<b>供給線</b>，不是需求線。Moore 那條往右上斜的生鐵「需求線」就是這樣來的。';
+    } else if (mode === 's') {
+      msg = '<b>只有供給在動</b>（颱風讓菜變少），需求線站著不動。成交點全落在需求線上，連出來的線斜率 ' + sgn(f.b) + '，往右下斜，描出的就是<b>需求線</b>。工具變數要的就是這個：找一個只推供給的東西，需求線就被描出來。';
+    } else {
+      var shape = Math.abs(f.b) < 0.15 ? '幾乎是平的' : (f.b > 0 ? '往右上斜' : '往右下斜');
+      msg = '<b>兩條線都在動</b>，成交點散成一團。連出來的線斜率 ' + sgn(f.b) + '，' + shape + '，既不是需求線（−0.60）也不是供給線（+0.60）。按「換一批日子」，這條線還會一直變。Wright 說這種情況最常見，光有價格和數量什麼都描不出來。';
+    }
+    msg += '<br><span style="color:#6f685d">口訣：想畫哪條線，那條線就要站著不動；工具只能去推另一條。</span>';
+    q('#iv-sd-out').innerHTML = msg;
+    svg.setAttribute('aria-label', '供需線模擬：' + (mode === 'd' ? '只動需求' : mode === 's' ? '只動供給' : '兩條都動') + '，連出來的線斜率 ' + sgn(f.b));
+    root.querySelectorAll('.seg button').forEach(function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === mode));
+    });
+  }
+  root.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){ stop(); hl = -1; mode = b.getAttribute('data-m'); render(); });
+  });
+  q('#iv-sd-again').addEventListener('click', function(){ stop(); hl = -1; batch += 1; render(); });
+  function stop(){ if (timer) { clearInterval(timer); timer = null; } q('#iv-sd-play').setAttribute('aria-pressed', 'false'); q('#iv-sd-play').textContent = '▶ 一天一天看'; }
+  q('#iv-sd-play').addEventListener('click', function(){
+    if (timer) { stop(); hl = -1; render(); return; }
+    hl = 0; render();
+    var btn = q('#iv-sd-play'); btn.setAttribute('aria-pressed', 'true'); btn.textContent = '■ 停止';
+    timer = setInterval(function(){
+      if (hl >= N - 1) { stop(); hl = -1; } else { hl += 1; }
+      render();
+    }, 1100);
+  });
+  render();
+})();
+</script>
+</div>
+</div>
+<div class="key">每個價格、數量的點都是兩條線的交點；想看清楚一條線，那條線必須站著不動，另一條必須在動。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 1</b><p>颱風讓高麗菜變少、菜價變貴。颱風動的是哪一條線？把颱風前後的點連起來，描出的是哪一條線？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>颱風動的是供給線（菜變少）。需求線沒動，所以點描出的是需求線。</p></div>
+  </details>
+</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 2</b><p>情人節的玫瑰又貴又賣得多。把平常日和情人節的點連起來，得到的是需求線還是供給線？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>供給線。情人節是需求整條往右移，供給線站著不動，點落在供給線上。</p></div>
+  </details>
+</div>
+<h3>③ Wright 的解法：找「只推一邊」的因素</h3>
+<p>附錄 B 的意思是：要另外找一些因素，</p>
+<ul>
+  <li><strong>(A) 因素：影響需求、不影響成本。</strong>例如重要替代品的價格或產量、拿這個東西當原料的產業景氣好不好。→ 用來估<strong>供給</strong>彈性。</li>
+  <li><strong>(B) 因素：影響成本、不影響需求。</strong>例如農作物每英畝的收成、前一年的價格。→ 用來估<strong>需求</strong>彈性。</li>
+</ul>
+<p>用 B 因素推動供給線，需求線站著不動，價格和數量一起變動的比例就是需求彈性。Wright 寫成：</p>
+<div class="formula"><math display="block"><mi>η</mi><mo>=</mo><mfrac><mrow><mo>Σ</mo><mi>B</mi><mo>·</mo><mi>O</mi></mrow><mrow><mo>Σ</mo><mi>B</mi><mo>·</mo><mi>P</mi></mrow></mfrac></math></div>
+<p>O 是產量的變動、P 是價格的變動，都是跟平均比的百分比差。白話就是：「工具和數量一起動多少」除以「工具和價格一起動多少」。這就是今天的工具變數公式，B 因素就是今天說的「工具」。</p>
+<div class="key mn">想畫哪條線，那條線就要站著不動；工具只能去推另一條。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 3</b><p>想畫珍奶的需求線，「木薯粉的進口價格」和「天氣熱不熱」，哪一個可以當工具？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>木薯粉的進口價格。它影響的是店家的成本（推供給），不會讓人更想喝珍奶。天氣熱會讓大家更想喝，推的是需求線，拿來當工具只會描出供給線。先問自己：這個東西推的是哪一條線？</p></div>
+  </details>
+</div>
+<h3>④ Wright 算出來的數字</h3>
+<p>用「引進外部因素」的方法，Wright 算出：</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th></th><th>供給彈性</th><th>需求彈性</th></tr></thead>
+    <tbody>
+      <tr><td>奶油</td><td>1.43</td><td>−0.62</td></tr>
+      <tr><td>亞麻籽</td><td>2.39</td><td>−0.80</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li><strong>怎麼讀</strong>：奶油價格漲 10%，大家少買約 6.2%，農家多生產約 14.3%。</li>
+  <li>亞麻籽的 −0.80 是用 6 個外部因素分別算、再平均出來的（4 個絕對值小於 1、2 個略大於 1）。</li>
+  <li><strong>Wright 自己的提醒</strong>：資料包含戰爭期間、物價暴漲，數字別太當真；但「供給有彈性、需求缺乏彈性」的證據很強。所以加關稅之後，國內產量會大增、進口會大減。</li>
+  <li><strong>為什麼會這樣</strong>：奶油是必需品，替代品人造奶油的消費量只有奶油的一成左右，所以漲價大家還是照買（需求缺乏彈性）。供給很有彈性：同一塊地可以改種、牛可以兼用，牛奶也可以從做起司、煉乳改成做奶油。亞麻籽主要拿來榨亞麻仁油，做油漆用。</li>
+</ul>
+<div class="key">Wright 用「只影響成本」的因素推動供給，描出需求線，算出奶油需求彈性 −0.62、亞麻籽 −0.80。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 4</b><p>照 Wright 算的奶油需求彈性 −0.62，奶油價格漲 10%，大家大約少買多少？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>約 6.2%（10% × 0.62）。</p></div>
+  </details>
+</div>
+<h3>第二幕｜附錄 B 是爸爸還是兒子寫的？</h3>
+<p>這是真的懸案。兩個嫌疑人：</p>
+<ul>
+  <li><strong>Philip Wright</strong>（1861–1934）：經濟學家，書的作者。</li>
+  <li><strong>Sewall Wright</strong>（1889–1988）：Philip 的長子，遺傳統計學家，發明了「路徑分析」。附錄 B 的第二種推導用到 Sewall 的路徑係數，所以有些人認為附錄 B 是 Sewall 寫的，Stock 本來也這樣以為。可是從來沒有人問過 Sewall 本人。</li>
+</ul>
+<p>Stock 和 Trebbi（2003）用<strong>文體計量（stylometry）</strong>來查：用每個人寫作時「功能詞」（the、in、so、when 這種本身沒什麼意思的小字）的使用頻率來判斷作者。就像每個人打 LINE 都有固定習慣，有人愛用「欸」、有人每句都加「XD」，自己不會注意，也很難改。</p>
+<ul>
+  <li>做法：從兩人確定寫過的文章切出 1,000 字一段，Sewall 20 段、Philip 25 段，加上附錄 B 6 段、書的第一章 3 段，共 54 段；每段算 69 個功能詞＋18 個文法指標，共 87 個指標。</li>
+</ul>
+<p>每 1,000 字出現幾次（Table 3 節錄）：</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>指標</th><th>Philip</th><th>Sewall</th><th>附錄 B</th></tr></thead>
+    <tbody>
+      <tr><td>now</td><td>1.6</td><td>0.1</td><td>1.1</td></tr>
+      <tr><td>when</td><td>2.4</td><td>0.3</td><td>1.8</td></tr>
+      <tr><td>so</td><td>2.1</td><td>0.7</td><td>2.0</td></tr>
+      <tr><td>to</td><td>29.5</td><td>20.9</td><td>28.0</td></tr>
+      <tr><td>名詞＋對等連接詞</td><td>26.8</td><td>17.3</td><td>27.0</td></tr>
+      <tr><td>in</td><td>22.7</td><td>29.8</td><td>18.5</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li><strong>怎麼讀</strong>：now、when、so、to，附錄 B 都跟 Philip 很像，跟 Sewall 差很多。in 比較特別：附錄 B 比兩人都少（離 Philip 差 4.2、離 Sewall 差 11.3）。單看幾個字不能下定論，所以要 87 個指標一起看。</li>
+  <li><strong>先考試再判案</strong>：先拿確定作者的段落測試，方法能不能認出作者：主成分迴歸 100% 認對；判別分析 Sewall 90%、Philip 100% 認對。方法過關之後再判附錄 B 和第一章：全部落在 Philip 那一群。</li>
+  <li><strong>結論</strong>：附錄 B 是 Philip 寫的。不過 Stock 和 Trebbi 也說，點子可能是兩人一起想的，甚至是 Sewall 想到、Philip 寫下來，這部分就只能猜了。</li>
+</ul>
+<details class="out fold"><summary>其他旁證（當故事看）</summary>
+<div class="fold-body">
+<ul>
+  <li>Philip 1915 年的書評有謝謝 Sewall 幫忙計算，可是這本書的致謝名單（十幾個人）裡沒有 Sewall。</li>
+  <li>Sewall 發表的路徑圖通常自己畫，但附錄 B 的路徑圖（Figure 10）是專業繪圖員畫的。</li>
+  <li>附錄 B 的 Figure 3A 跟 Philip 1915 年書評裡的圖一樣。</li>
+  <li>另一邊的證據：Sewall 1960 年寫過，父親把路徑分析的結果拿去跟另一種方法比較，是「在我的建議下」做的。所以 Sewall 可能出過點子。</li>
+  <li>這篇研究的起點：2001 年 Alan Krueger 寫 email 質疑 Stock「附錄 B 是 Sewall 寫的」這個假設，他們才決定找證據。</li>
+</ul>
+</div>
+</details>
+<div class="key">數小字的結果，附錄 B 的作者是爸爸 Philip；但點子可能有兒子 Sewall 的份。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 5</b><p>附錄 B 用 now、when、so 的頻率跟 Philip 很像、跟 Sewall 不像。只看這三個字，就能確定是 Philip 寫的嗎？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>不能。有的字不太合（例如 in，附錄 B 比兩人都少），所以作者用 87 個指標一起看，還先拿確定作者的文章測試方法準不準，再下結論。</p></div>
+  </details>
+</div>
+</section>
+
+<!-- ============ 第二關 ============ -->
+<section class="stage" id="s2">
+<span class="stage-tag">第二關</span>
+<h2>核心觀念</h2>
+<h3>① 內生性：OLS 為什麼會歪</h3>
+<p><strong>OLS（普通最小平方法，Ordinary Least Squares）</strong>是一般的迴歸：找一條離所有點最近的線。它有一個前提：X 不能跟「沒放進模型的東西」有關。這個前提壞掉，就叫<strong>內生性（Endogeneity）</strong>，OLS 會把那些東西的影響算到 X 頭上。內生性有三種來源：</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>來源</th><th>白話</th><th>例子（教學用假設）</th></tr></thead>
+    <tbody>
+      <tr><td>同時決定（simultaneity）</td><td>X 影響 Y，Y 也影響 X</td><td>玫瑰的價格和賣出量互相決定，就是第一關的問題</td></tr>
+      <tr><td>遺漏變數<br><span style="white-space:nowrap">（omitted variable）</span></td><td>有個沒放進模型的東西，同時影響 X 和 Y</td><td>補習和成績：爸媽很重視讀書，會讓孩子去補習，也會讓孩子成績好</td></tr>
+      <tr><td>測量誤差<br><span style="white-space:nowrap">（measurement error）</span></td><td>X 量得不準</td><td>問卷上亂報運動時數，算出來的效果會被往 0 縮</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li>沒放進去的東西如果資料裡有，放進迴歸控制就好（PSM 處理的也是「看得到的條件」）。看不到、量不到的，才需要 IV。</li>
+</ul>
+<div class="key">OLS 會歪，是因為 X 跟沒放進模型的東西纏在一起；IV 要找的，是 X 裡面一段「沒纏在一起」的乾淨變動。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 6</b><p>冰淇淋賣得多的月份，溺水的人也多。背後共同的原因是什麼？這是內生性的哪一種來源？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>天氣熱：天氣熱的時候大家吃冰、也去游泳。這是遺漏變數。天氣看得到，放進迴歸控制就好，不一定需要 IV。</p></div>
+  </details>
+</div>
+<h3>② 好工具的兩個條件</h3>
+<p><strong>工具變數（IV，Instrumental Variable）</strong>：一個會推動 X、但不會直接影響 Y 的變數。好工具要同時通過兩個條件：</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>條件</th><th>要問的問題</th><th>颱風和高麗菜</th></tr></thead>
+    <tbody>
+      <tr><td>相關性（Relevance）</td><td>推不推得動 X？</td><td>颱風讓菜價變貴 ✔</td></tr>
+      <tr><td>排除限制（Exclusion restriction）</td><td>有沒有繞過 X、直接動到 Y？</td><td>颱風只透過「菜價變貴」影響大家買多少 ✔；但如果颱風前大家搶菜，颱風就直接動到需求 ✘</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li><strong>撞球比喻</strong>：母球＝工具、目標球＝X、袋口＝Y。母球要打得到目標球（相關性）；母球不能自己滾進袋口（排除限制），只能靠目標球進袋。</li>
+  <li>工具可以影響 Y，但只能經過 X。走別條路影響 Y，才叫違反排除限制。</li>
+  <li>相關性可以用資料檢查（第一階段）；排除限制沒辦法用資料證明，只能靠說故事、講道理。</li>
+  <li>連回第一關：Wright 的 B 因素「影響成本、不影響需求」，就是這兩個條件。</li>
+</ul>
+<div class="key">好工具＝推得動 X＋只走 X 這條路。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 7</b><p>「颱風讓菜價變貴」，這句話檢查的是工具的哪一個條件？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>相關性：工具推得動 X（菜價）。</p></div>
+  </details>
+</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 8</b><p>如果颱風來之前大家都去搶菜，拿颱風當工具，破功的是哪一個條件？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>排除限制。搶菜是颱風直接動到「想買多少」（需求），沒有經過菜價。</p></div>
+  </details>
+</div>
+<h3>③ 2SLS：用工具算出效果</h3>
+<p><strong>2SLS（兩階段最小平方法，Two-Stage Least Squares）</strong>是算 IV 最常用的方法。</p>
+<ul>
+  <li><strong>濾水器比喻</strong>：菜價的變動裡混了髒水（需求亂動，例如天冷大家想吃火鍋）。第一階段像濾水器，只留下颱風推出來的乾淨變動；第二階段只拿乾淨的水來算效果。</li>
+</ul>
+<p>兩個階段寫成算式：</p>
+<pre><code><span class="w2">第</span><span class="w2">一</span><span class="w2">階</span><span class="w2">段</span><span class="w2">：</span><span class="w2">菜</span><span class="w2">價</span> <span class="w2">＝</span> a <span class="w2">＋</span> b × <span class="w2">颱</span><span class="w2">風</span>          → <span class="w2">用</span><span class="w2">颱</span><span class="w2">風</span><span class="w2">預</span><span class="w2">測</span><span class="w2">菜</span><span class="w2">價</span>
+<span class="w2">第</span><span class="w2">二</span><span class="w2">階</span><span class="w2">段</span><span class="w2">：</span><span class="w2">賣</span><span class="w2">出</span> <span class="w2">＝</span> c <span class="w2">＋</span> d × <span class="w2">預</span><span class="w2">測</span><span class="w2">的</span><span class="w2">菜</span><span class="w2">價</span>    → d <span class="w2">就</span><span class="w2">是</span> IV <span class="w2">估</span><span class="w2">計</span><span class="w2">值</span></code></pre>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mtable columnalign="right left"><mtr><mtd><mtext>第一階段：</mtext></mtd><mtd><mrow><msub><mi>X</mi><mi>i</mi></msub><mo>=</mo><msub><mi>π</mi><mn>0</mn></msub><mo>+</mo><msub><mi>π</mi><mn>1</mn></msub><msub><mi>Z</mi><mi>i</mi></msub><mo>+</mo><msub><mi>v</mi><mi>i</mi></msub></mrow></mtd></mtr><mtr><mtd><mtext>第二階段：</mtext></mtd><mtd><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub><msub><mover accent="true"><mi>X</mi><mo>^</mo></mover><mi>i</mi></msub><mo>+</mo><msub><mi>u</mi><mi>i</mi></msub></mrow></mtd></mtr></mtable></math></div>
+<ul class="f-legend">
+  <li><i>Y</i>＝賣出、<i>X</i>＝菜價、<i>Z</i>＝工具（颱風）；下標 <i>i</i> 是第幾週。</li>
+  <li><i>π</i><sub>0</sub>、<i>π</i><sub>1</sub> 就是上面的 a、b：<i>π</i><sub>1</sub> 是第一階段，颱風讓菜價漲多少。</li>
+  <li><i>X̂</i><sub><i>i</i></sub>（X 戴帽子）是第一階段算出來的「預測的菜價」，只剩颱風推出來的乾淨變動。</li>
+  <li><i>β</i><sub>0</sub>、<i>β</i><sub>1</sub> 就是上面的 c、d：<i>β</i><sub>1</sub> 就是 IV 估計值。</li>
+  <li><i>v</i>、<i>u</i> 是誤差：沒放進模型的東西（例如需求亂動）都在這裡。</li>
+</ul>
+<p>只有一個工具的時候，有更簡單的算法：</p>
+<pre><code>IV <span class="w2">＝</span> <span class="w2">簡</span><span class="w2">化</span><span class="w2">式</span> ÷ <span class="w2">第</span><span class="w2">一</span><span class="w2">階</span><span class="w2">段</span></code></pre>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mrow><msubsup><mover accent="true"><mi>β</mi><mo>^</mo></mover><mn>1</mn><mtext>IV</mtext></msubsup><mo>=</mo><mfrac><mrow><mo>∑</mo><mrow><mo>(</mo><msub><mi>Z</mi><mi>i</mi></msub><mo>−</mo><mi class="bar">Z</mi><mo>)</mo><mo>(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>−</mo><mi class="bar">Y</mi><mo>)</mo></mrow></mrow><mrow><mo>∑</mo><mrow><mo>(</mo><msub><mi>Z</mi><mi>i</mi></msub><mo>−</mo><mi class="bar">Z</mi><mo>)</mo><mo>(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>−</mo><mi class="bar">X</mi><mo>)</mo></mrow></mrow></mfrac></mrow></math></div>
+<p class="f-note">上面一橫的 <i>Z̄</i>、<i>Ȳ</i>、<i>X̄</i> 是平均。分子是「工具和 Y 一起動多少」（簡化式），分母是「工具和 X 一起動多少」（第一階段），跟 Wright 的 ΣB·O ／ ΣB·P 是同一件事。</p>
+<ul>
+  <li><strong>第一階段（First stage）</strong>：工具推動 X 多少。</li>
+  <li><strong>簡化式（Reduced form）</strong>：工具推動 Y 多少（直接拿工具對 Y 跑迴歸）。</li>
+</ul>
+<p>例子（教學用假設）：</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th></th><th>平常週</th><th>颱風過後那週</th><th>差多少</th></tr></thead>
+    <tbody>
+      <tr><td>菜價</td><td>30 元</td><td>70 元</td><td>＋40（第一階段）</td></tr>
+      <tr><td>大家買的量</td><td>1,000 顆</td><td>800 顆</td><td>−200（簡化式）</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>IV ＝ −200 ÷ 40 ＝ −5：菜價每漲 1 元，大家少買 5 顆。這就是 Wright 的 ΣB·O ／ ΣB·P：工具和數量一起動多少，除以工具和價格一起動多少。</p>
+<div class="key">IV＝簡化式 ÷ 第一階段，「颱風讓大家少買多少」除以「颱風讓菜價漲多少」。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 9</b><p>颱風讓菜價漲了 40 元、讓大家少買 200 顆。菜價每漲 1 元，大家少買幾顆？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>5 顆（200 ÷ 40）。</p></div>
+  </details>
+</div>
+<h3>④ 弱工具：除以很小的數會亂跳</h3>
+<p><strong>弱工具（Weak instrument）</strong>：工具推得動 X，但推得很少。IV 是「除以第一階段」，第一階段很小，就是除以一個很小的數。</p>
+<p>例子（教學用假設，簡化式有 ±10 顆的隨機誤差）：</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th></th><th>第一階段</th><th>簡化式</th><th>答案（簡化式 ÷ 第一階段）</th></tr></thead>
+    <tbody>
+      <tr><td>強工具</td><td>40 元</td><td>−200 ± 10</td><td>−5.25 ～ −4.75</td></tr>
+      <tr><td>弱工具</td><td>2 元</td><td>−10 ± 10</td><td>−10 ～ 0</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li><strong>誤差對答案的影響 ＝ 誤差 ÷ 第一階段</strong>：10 ÷ 40 ＝ 0.25；10 ÷ 2 ＝ 5。像把 10 元分給 40 個人，每人 0.25 元；分給 2 個人，每人 5 元。</li>
+  <li><strong>很穩</strong>＝標準誤小、信賴區間窄，換一份資料答案差不多。<strong>亂跳</strong>＝信賴區間很寬、可能包含 0，換一份資料，結論可能整個變。</li>
+  <li>弱工具還有一個問題：答案會被拉回 OLS 那邊，等於白做。</li>
+  <li><strong>怎麼檢查</strong>：看第一階段的 F 值。經驗法則是 <strong>F 大於 10</strong>（Staiger &amp; Stock 1997）。</li>
+</ul>
+<p><strong>信賴區間（confidence interval）</strong>：估計值可能落的範圍。95% 信賴區間的意思是：用同樣的方法重複做很多次，大約 95% 的區間會蓋到真正的值。區間包含 0 好不好，要看區間寬不寬（減肥茶例子，教學用假設）：</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>結果</th><th>95% 信賴區間</th><th>意思</th></tr></thead>
+    <tbody>
+      <tr><td>不包含 0</td><td>−3 ～ −1 公斤</td><td>顯著：有效</td></tr>
+      <tr><td>窄、包含 0</td><td>−0.2 ～ 0.1 公斤</td><td>真的沒什麼效果</td></tr>
+      <tr><td>寬、包含 0</td><td>−8 ～ 5 公斤</td><td>說不準：資料不夠，或工具太弱（弱工具常見）</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="widget">
+  <p class="widget-hint">🎮 把滑桿往左拉，看第一階段變小時，答案的範圍怎麼變</p>
+<div class="iv-weak" id="iv-weak">
+<style>
+.iv-weak{--ink:#2d2a26;--muted:#6f685d;--line:#ece7de;--surface:#ffffff;--soft:#f6f3ed;--sea:#4E6E86;--warn:#C07A2C;--bad:#A8452F;--ok:#4F7A61;color:var(--ink);font-variant-numeric:tabular-nums}
+.iv-weak .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:4px;font-size:15px}
+.iv-weak .ctl label{color:var(--muted)}
+.iv-weak input[type=range]{flex:1 1 200px;accent-color:var(--sea);margin:0}
+.iv-weak .cv{font-size:18px;font-weight:600;color:var(--sea);min-width:3.6em}
+.iv-weak .calc{font-size:15px;line-height:1.9;margin:6px 0 2px}
+.iv-weak svg{display:block;width:100%;height:auto}
+.iv-weak svg text{font-family:inherit}
+.iv-weak .tick{font-size:12px;fill:var(--muted)}
+.iv-weak .lab{font-size:12px;font-weight:600}
+.iv-weak .out{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:15px;line-height:1.8;margin-top:6px}
+.iv-weak .big{font-size:18px;font-weight:600}
+.iv-weak .fine{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+@media (max-width:560px){.iv-weak .tick{font-size:20px}.iv-weak .lab{font-size:20px}}
+</style>
+<div class="ctl">
+  <label for="iv-weak-r">第一階段：颱風讓菜價漲幾元</label>
+  <input type="range" id="iv-weak-r" min="1" max="40" step="1" value="40">
+  <span class="cv" id="iv-weak-v">40 元</span>
+</div>
+<div class="calc" id="iv-weak-calc"></div>
+<svg id="iv-weak-svg" viewBox="0 0 640 170" role="img" aria-label="IV 估計值的範圍"></svg>
+<div class="out" id="iv-weak-out" aria-live="polite"></div>
+<p class="fine">教學用假設例子：真正的效果設定為 −5（每漲 1 元少買 5 顆），簡化式有 ±10 顆的隨機誤差。灰點是「換 15 次資料，每次算出來的答案」，藍色長條是答案可能落的範圍。這裡的「第一階段」是颱風讓菜價漲幾元，不是 F 值；不過道理一樣，工具推得越少，F 通常也越小。</p>
+<script>
+(function(){
+  var root = document.getElementById('iv-weak');
+  if (!root) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  function q(s){ return root.querySelector(s); }
+  function el(tag, attrs, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // 教學用假設例子：15 次資料的簡化式誤差（顆），都在 ±10 以內
+  var E = [-9.6, -7.1, -5.3, -3.8, -2.2, -1.0, -0.3, 0.4, 1.5, 2.8, 4.1, 5.6, 7.3, 8.8, 9.9];
+  var TRUE = -5, ERR = 10;
+  var VMIN = -16, VMAX = 6, X0 = 30, X1 = 610, YL = 92;
+  function sx(v){ return X0 + (X1 - X0) * (v - VMIN) / (VMAX - VMIN); }
+  function n2(v){ var r = Math.round(v * 100) / 100; return (r < 0 ? '−' : '') + Math.abs(r).toFixed(2).replace(/\.?0+$/, ''); }
+
+  function render(fs){
+    q('#iv-weak-v').textContent = fs + ' 元';
+    var rf = TRUE * fs, eff = ERR / fs, lo = TRUE - eff, hi = TRUE + eff;
+    q('#iv-weak-calc').innerHTML =
+      '簡化式（颱風讓大家少買幾顆）＝ ' + n2(rf) + ' ± 10<br>' +
+      '答案 ＝ 簡化式 ÷ 第一階段 ＝ (' + n2(rf) + ' ± 10) ÷ ' + fs + ' ＝ <b>−5 ± ' + n2(eff) + '</b>';
+
+    var svg = q('#iv-weak-svg');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.appendChild(el('line', { x1: X0, x2: X1, y1: YL, y2: YL, stroke: '#8a8378' }));
+    for (var t = -16; t <= 6; t += 2) {
+      svg.appendChild(el('line', { x1: sx(t), x2: sx(t), y1: YL - 4, y2: YL + 4, stroke: '#8a8378' }));
+      if (t % 4 === 0) svg.appendChild(el('text', { 'class': 'tick', x: sx(t), y: YL + 22, 'text-anchor': 'middle' }, t === 0 ? '0' : (t < 0 ? '−' + (-t) : '+' + t)));
+    }
+    svg.appendChild(el('text', { 'class': 'tick', x: X1, y: YL + 44, 'text-anchor': 'end' }, '算出來的答案（每漲 1 元少買幾顆）'));
+    var z = sx(0);
+    svg.appendChild(el('line', { x1: z, x2: z, y1: 18, y2: YL + 6, stroke: '#2d2a26', 'stroke-width': 1.5 }));
+    svg.appendChild(el('text', { 'class': 'lab', x: z + 6, y: 30, fill: '#2d2a26' }, '0（沒效果）'));
+    var a = sx(Math.max(lo, VMIN)), b = sx(Math.min(hi, VMAX));
+    var bar = el('rect', { x: a, y: YL - 40, width: Math.max(b - a, 3), height: 16, rx: 4, fill: '#4E6E86', opacity: 0.85 });
+    bar.appendChild(el('title', {}, '答案落在 ' + n2(lo) + ' 到 ' + n2(hi)));
+    svg.appendChild(bar);
+    E.forEach(function(e, i){
+      var v = TRUE + e / fs;
+      var c = el('circle', { cx: sx(Math.max(VMIN, Math.min(VMAX, v))), cy: YL - 12 - (i % 3) * 5, r: 4, fill: '#8a8378', opacity: 0.8 });
+      c.appendChild(el('title', {}, '第 ' + (i + 1) + ' 次：' + n2(v)));
+      svg.appendChild(c);
+    });
+    var tx = sx(TRUE);
+    svg.appendChild(el('line', { x1: tx, x2: tx, y1: 18, y2: YL + 6, stroke: '#A8452F', 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+    svg.appendChild(el('text', { 'class': 'lab', x: tx - 6, y: 30, fill: '#A8452F', 'text-anchor': 'end' }, '真正的效果 −5'));
+
+    var verdict, color;
+    if (fs <= 2) { verdict = '亂跳：範圍寬到包含 0，連「漲價會不會讓人少買」都說不準。'; color = '#A8452F'; }
+    else if (fs < 10) { verdict = '晃得很厲害：範圍很寬，答案可能是 −2，也可能是 −8，拿去做決定很危險。'; color = '#C07A2C'; }
+    else if (fs < 20) { verdict = '還可以：範圍有點寬，但方向確定是負的。'; color = '#4E6E86'; }
+    else { verdict = '很穩：換資料答案都差不多，範圍窄、離 0 很遠。'; color = '#4F7A61'; }
+    q('#iv-weak-out').innerHTML =
+      '誤差對答案的影響 ＝ 10 ÷ ' + fs + ' ＝ <b>' + n2(eff) + '</b>，答案落在 <span class="big">' + n2(lo) + ' ～ ' + n2(hi) + '</span><br>' +
+      '<b style="color:' + color + '">' + verdict + '</b><br>' +
+      '<span style="color:#6f685d">像分攤 10 元：分給 40 人，每人 0.25 元；分給 2 人，每人 5 元。第一階段就是分攤的人數。</span>';
+    svg.setAttribute('aria-label', '第一階段 ' + fs + ' 元，答案落在 ' + n2(lo) + ' 到 ' + n2(hi));
+  }
+  var slider = q('#iv-weak-r');
+  slider.addEventListener('input', function(){ render(Number(slider.value)); });
+  render(Number(slider.value));
+})();
+</script>
+</div>
+</div>
+<details class="out fold"><summary>F 大於 10 就夠了嗎？（進階）</summary>
+<div class="fold-body">
+<p>F 大於 10 是 1997 年的經驗法則。Lee、McCrary、Moreira 和 Porter（2022）研究「只有一個工具」的情況，算出：想直接用「t 值絕對值大於 1.96」判斷 5% 顯著，第一階段 F 要大於 104.7 才保險；F 比較小的時候，要把 1.96 換成更大的門檻。所以現在有些研究會要求得更嚴。本頁照課本習慣用 F 大於 10。</p>
+</div>
+</details>
+<div class="key">工具太弱，答案會亂跳又會歪回 OLS；先看第一階段 F 有沒有大於 10。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 10</b><p>某個工具的第一階段 F 只有 3。這個工具算強還是弱？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>弱。F 小於 10，算出來的答案會亂跳，也可能被拉回 OLS 那邊。</p></div>
+  </details>
+</div>
+<h3>⑤ LATE：IV 估到的是誰的效果</h3>
+<p>例子（教學用假設）：學校抽籤送補習券。工具＝有沒有抽中，X＝有沒有去補習，Y＝成績。學生有三種：</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>類型</th><th>抽中</th><th>沒抽中</th><th>會被工具推動嗎</th></tr></thead>
+    <tbody>
+      <tr><td>一定去（沒抽中也自己付錢補）</td><td>去</td><td>去</td><td>不會</td></tr>
+      <tr><td>抽中才去</td><td>去</td><td>不去</td><td>會 ✔</td></tr>
+      <tr><td>怎樣都不去</td><td>不去</td><td>不去</td><td>不會</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li>IV 只用「抽中」造成的差異。只有中間那群人的行為會因為抽中而改變，所以 IV 估到的是他們的效果，叫做 <strong>LATE（局部平均處理效果，Local Average Treatment Effect）</strong>（Imbens &amp; Angrist 1994）。</li>
+  <li>連回 <a href="psm.html">PSM</a>：ATT 是「有參加的人」的平均效果，ATE 是「所有人」的；LATE 又是另一群人：被工具推動的人。</li>
+  <li>所以換一個工具，推動的是另一群人，估出來的效果也可能不一樣。</li>
+</ul>
+<div class="key">IV 估到的是「被工具推動的那群人」的效果，不一定能套到所有人身上。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 11</b><p>抽籤送補習券的例子裡，IV 估到的是哪一群學生的補習效果？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>「抽中才去」的那群學生（LATE）。一定去、怎樣都不去的學生不會因為抽籤改變，IV 看不到他們。</p></div>
+  </details>
+</div>
+</section>
+
+<!-- ============ 第三關 ============ -->
+<section class="stage" id="s3">
+<span class="stage-tag">第三關</span>
+<h2>五個步驟：12 週高麗菜</h2>
+<div class="aside">
+<strong>資料（教學用假設例子）</strong>
+<p>一家菜攤 12 週的高麗菜平均價格和賣出量。第 1～8 週是平常週，第 9～12 週是「颱風過後那週」。資料是照下面的設定做出來的，所以我們知道真正的答案是 −5：</p>
+<ul>
+  <li>需求：賣出 ＝ 1150 − 5 × 菜價 ＋ 需求亂動</li>
+  <li>供給：賣出 ＝ 700 ＋ 10 × 菜價 − 600 × 颱風過後 ＋ 供給亂動</li>
+</ul>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>週</th><th>颱風過後</th><th>菜價（元）</th><th>賣出（顆）</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>0</td><td>8</td><td>810</td></tr>
+      <tr><td>2</td><td>0</td><td>22</td><td>890</td></tr>
+      <tr><td>3</td><td>0</td><td>25</td><td>965</td></tr>
+      <tr><td>4</td><td>0</td><td>30</td><td>1,000</td></tr>
+      <tr><td>5</td><td>0</td><td>30</td><td>1,000</td></tr>
+      <tr><td>6</td><td>0</td><td>35</td><td>1,035</td></tr>
+      <tr><td>7</td><td>0</td><td>38</td><td>1,110</td></tr>
+      <tr><td>8</td><td>0</td><td>52</td><td>1,190</td></tr>
+      <tr><td>9</td><td>1</td><td>61</td><td>725</td></tr>
+      <tr><td>10</td><td>1</td><td>68</td><td>780</td></tr>
+      <tr><td>11</td><td>1</td><td>72</td><td>820</td></tr>
+      <tr><td>12</td><td>1</td><td>79</td><td>875</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>五個步驟：① 說故事 → ② 第一階段 → ③ 簡化式 → ④ 2SLS → ⑤ 跟 OLS 比。</p>
+<h3>① 說故事：為什麼颱風是好工具</h3>
+<ul>
+  <li><strong>相關性</strong>：颱風打壞菜園 → 菜變少 → 菜價變貴。</li>
+  <li><strong>排除限制</strong>：颱風過後那週，大家想吃多少高麗菜跟平常差不多，只是菜變貴了。</li>
+  <li><strong>為什麼用「颱風過後那週」</strong>：颱風前大家搶菜（需求變大）、颱風當天大家不出門（需求變小），都會直接動到需求，違反排除限制。颱風過後那週，菜還是貴，但大家已經恢復正常生活。</li>
+</ul>
+<p>兩個檢查問題：</p>
+<ul>
+  <li>相關性問：「工具推不推得動 X？」</li>
+  <li>排除限制問：「工具有沒有繞過 X，直接動到 Y？」</li>
+</ul>
+<div class="key">排除限制沒辦法用資料證明，所以第一步一定是把「工具為什麼只走 X 這條路」講清楚。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 12</b><p>為什麼用「颱風過後那週」當工具，而不用「颱風當天」？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>颱風當天大家不出門、颱風前大家搶菜，都會直接改變「想買多少」（需求），沒有經過菜價，違反排除限制。</p></div>
+  </details>
+</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 13</b><p>如果颱風過後政府馬上開放進口，菜價幾乎沒漲。這時候拿颱風當工具，哪一個條件變弱了？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>相關性。颱風推不太動菜價了（第一階段變很小），變成弱工具。進口沒有讓颱風直接影響大家想買多少，所以不是排除限制的問題。撞球說法：有人在目標球前面放了軟墊，母球打過去，目標球幾乎不動。</p></div>
+  </details>
+</div>
+<h3>② 第一階段：颱風讓菜價漲多少</h3>
+<pre><code><span class="w2">平</span><span class="w2">常</span><span class="w2">週</span><span class="w2">菜</span><span class="w2">價</span><span class="w2">平</span><span class="w2">均</span><span class="w2">：</span>(8+22+25+30+30+35+38+52) ÷ 8 <span class="w2">＝</span> 240 ÷ 8 <span class="w2">＝</span> 30 <span class="w2">元</span>
+<span class="w2">颱</span><span class="w2">風</span><span class="w2">過</span><span class="w2">後</span><span class="w2">平</span><span class="w2">均</span><span class="w2">：</span>  (61+68+72+79) ÷ 4         <span class="w2">＝</span> 280 ÷ 4 <span class="w2">＝</span> 70 <span class="w2">元</span>
+<span class="w2">第</span><span class="w2">一</span><span class="w2">階</span><span class="w2">段</span><span class="w2">：</span>      70 − 30 <span class="w2">＝</span> <span class="w2">＋</span>40 <span class="w2">元</span></code></pre>
+<p>寫成迴歸：菜價 ＝ 30 ＋ 40 × 颱風過後。工具是 0／1 的時候，係數就是兩組的平均差。第一階段 F ＝ 32.4，大於 10，工具夠強。</p>
+<div class="key">第一階段先確認工具推得動 X，而且推得夠多（F 大於 10）。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 14</b><p>如果颱風過後那幾週的平均菜價是 40 元（平常週還是 30 元），第一階段的係數是多少？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>10（40 − 30）。</p></div>
+  </details>
+</div>
+<h3>③ 簡化式：颱風讓大家少買多少</h3>
+<pre><code><span class="w2">平</span><span class="w2">常</span><span class="w2">週</span><span class="w2">賣</span><span class="w2">出</span><span class="w2">平</span><span class="w2">均</span><span class="w2">：</span>(810+890+965+1000+1000+1035+1110+1190) ÷ 8 <span class="w2">＝</span> 8000 ÷ 8 <span class="w2">＝</span> 1,000 <span class="w2">顆</span>
+<span class="w2">颱</span><span class="w2">風</span><span class="w2">過</span><span class="w2">後</span><span class="w2">平</span><span class="w2">均</span><span class="w2">：</span>  (725+780+820+875) ÷ 4                       <span class="w2">＝</span> 3200 ÷ 4 <span class="w2">＝</span> 800 <span class="w2">顆</span>
+<span class="w2">簡</span><span class="w2">化</span><span class="w2">式</span><span class="w2">：</span>        800 − 1000 <span class="w2">＝</span> −200 <span class="w2">顆</span></code></pre>
+<p>寫成迴歸：賣出 ＝ 1000 − 200 × 颱風過後（t ＝ −3.10，顯著）。</p>
+<ul>
+  <li>簡化式是最不需要假設的證據：直接看「工具」和「結果」有沒有關係。簡化式看不到效果，就別往下做。</li>
+  <li>但它只回答「颱風讓大家少買多少」，還不是「菜價漲 1 元少買多少」，所以還要第 ④ 步。</li>
+</ul>
+<div class="key">簡化式看得到效果，才值得往下算 2SLS。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 15</b><p>如果颱風過後那幾週的平均賣出量也是 1,000 顆（跟平常一樣），簡化式是多少？這時候算出來的 IV 會是多少？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>簡化式是 0，IV 也是 0 ÷ 40 ＝ 0：颱風讓菜變貴，大家卻沒有少買，看不到價格的影響。</p></div>
+  </details>
+</div>
+<h3>④ 2SLS：菜價漲 1 元少買幾顆</h3>
+<pre><code>IV <span class="w2">＝</span> <span class="w2">簡</span><span class="w2">化</span><span class="w2">式</span> ÷ <span class="w2">第</span><span class="w2">一</span><span class="w2">階</span><span class="w2">段</span> <span class="w2">＝</span> −200 ÷ 40 <span class="w2">＝</span> −5</code></pre>
+<p>用兩階段的方式想：第一階段預測出來的菜價只有兩種值，平常週 30 元、颱風過後 70 元。第二階段就是把 (30 元, 1,000 顆) 和 (70 元, 800 顆) 這兩點連起來，斜率 −200 ÷ 40 ＝ −5。這正是第一關說的「只有供給在動，點描出需求線」。</p>
+<p>電腦跑出來：IV ＝ −5（標準誤 2.27，z ＝ −2.21，p ＝ 0.027），5% 顯著，係數跟設定的真答案一樣。</p>
+<p>只有 12 筆資料，這個顯著性僅供教學示範：換成小樣本的算法（<code>ivregress</code> 加 <code>small</code>，看 t 檢定），標準誤是 2.48，p ＝ 0.072，5% 就不顯著了。</p>
+<div class="aside">
+<p>只有教學用的假設資料才知道真答案是 −5。真實研究不知道真答案，只能拿 IV 估計值（加上信賴區間）當最好的猜測。</p>
+</div>
+<div class="key">菜價每漲 1 元，大家少買 5 顆；這個數字只用了颱風推出來的乾淨變動。</div>
+<h3>⑤ 跟 OLS 比</h3>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>方法</th><th>斜率</th><th>標準誤</th><th>怎麼讀</th></tr></thead>
+    <tbody>
+      <tr><td>OLS（12 週全部）</td><td>−1.69</td><td>1.90</td><td>不顯著，95% 信賴區間 −5.9 ～ 2.5，包含 0</td></tr>
+      <tr><td>OLS（只看平常 8 週）</td><td>＋9.1</td><td>0.68</td><td>越貴賣越多？描出的是供給線</td></tr>
+      <tr><td>IV（颱風當工具）</td><td>−5</td><td>2.27</td><td>5% 顯著，係數等於真答案</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li>只看平常 8 週是 ＋9.1：這 8 週主要是需求在動（天冷想吃火鍋，買的人多，價格也被抬高），點描出供給線，跟情人節玫瑰、Moore 的生鐵是同一回事。</li>
+  <li>OLS 把髒的變動（需求亂動，往右上斜）和乾淨的變動（颱風，往右下斜）混在一起，答案被拉向 0，<strong>低估</strong>了大家對價格的敏感度。</li>
+  <li>IV 的代價：標準誤比較大（2.27 vs 1.90），因為只用了一部分的變動。</li>
+</ul>
+<div class="widget">
+  <p class="widget-hint">🎮 切換三種算法，看哪一條線跟灰色的真正需求線重疊</p>
+<div class="iv-cab" id="iv-cab">
+<style>
+.iv-cab{--ink:#2d2a26;--muted:#6f685d;--line:#ece7de;--surface:#ffffff;--soft:#f6f3ed;--sea:#4E6E86;--warn:#C07A2C;--bad:#A8452F;--ok:#4F7A61;color:var(--ink);font-variant-numeric:tabular-nums}
+.iv-cab .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.iv-cab .seg button{font:inherit;font-size:14px;padding:6px 12px;border:0;background:var(--surface);color:var(--muted);cursor:pointer}
+.iv-cab .seg button[aria-pressed="true"]{background:var(--sea);color:var(--surface)}
+.iv-cab .seg button:focus-visible{outline:2px solid var(--warn);outline-offset:-2px}
+.iv-cab .lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin:0 0 4px}
+.iv-cab .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.iv-cab .sw{display:inline-block;width:14px;height:0;border-top:3px solid;margin-right:5px;vertical-align:3px}
+.iv-cab svg{display:block;width:100%;height:auto}
+.iv-cab svg text{font-family:inherit}
+.iv-cab .tick{font-size:12px;fill:var(--muted)}
+.iv-cab .lab{font-size:12px;font-weight:600;paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round}
+.iv-cab .out{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:15px;line-height:1.8;margin-top:6px}
+.iv-cab .big{font-size:18px;font-weight:600}
+.iv-cab .fine{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+@media (max-width:560px){.iv-cab .tick{font-size:20px}.iv-cab .lab{font-size:19px}}
+</style>
+<div class="seg" role="group" aria-label="選一種算法">
+  <button type="button" data-k="all" aria-pressed="true">OLS：12 週全部</button>
+  <button type="button" data-k="nor" aria-pressed="false">OLS：只看平常 8 週</button>
+  <button type="button" data-k="iv" aria-pressed="false">IV：用颱風當工具</button>
+</div>
+<div class="lg">
+  <span><i class="dot" style="background:#4E6E86"></i>平常週（8 週）</span>
+  <span><i class="dot" style="background:#C07A2C"></i>颱風過後那週（4 週）</span>
+  <span><i class="sw" style="border-color:#b5ad9f;border-top-style:dotted"></i>真正的需求線（設定的，斜率 −5）</span>
+</div>
+<svg id="iv-cab-svg" viewBox="0 0 640 330" role="img" aria-label="12 週菜價和賣出量"></svg>
+<div class="out" id="iv-cab-out" aria-live="polite"></div>
+<p class="fine">教學用假設例子（第三關的 12 週資料）。設定的需求是「賣出 ＝ 1150 − 5 × 菜價 ＋ 需求亂動」，所以真正的效果是 −5。注意：這張圖橫軸是菜價、直軸是賣出，跟第一關的供需圖反過來，因為我們要回答「菜價漲 1 元，少賣幾顆」。</p>
+<script>
+(function(){
+  var root = document.getElementById('iv-cab');
+  if (!root) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  function q(s){ return root.querySelector(s); }
+  function el(tag, attrs, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // 教學用假設例子：第 1～8 週平常、第 9～12 週颱風過後那週
+  var W = [
+    [8, 810], [22, 890], [25, 965], [30, 1000], [30, 1000], [35, 1035], [38, 1110], [52, 1190],
+    [61, 725], [68, 780], [72, 820], [79, 875]
+  ];
+  var L = {
+    all: { a: 1006.556, b: -1.690, x0: 2, x1: 88, color: '#A8452F', name: 'OLS（12 週）',
+      msg: '<b>OLS 把 12 週全部丟進去</b>：斜率 <span class="big">−1.69</span>，每漲 1 元只少賣 1.7 顆，而且不顯著（95% 信賴區間 −5.9～2.5，包含 0）。平常週被需求亂動拉成往右上斜，跟颱風週往右下斜的變動混在一起，答案被拉向 0，低估了大家對價格的敏感度。' },
+    nor: { a: 725.916, b: 9.136, x0: 2, x1: 56, color: '#A8452F', name: 'OLS（平常 8 週）',
+      msg: '<b>只看平常 8 週</b>：斜率 <span class="big">＋9.1</span>，越貴賣越多！這 8 週主要是需求在動（例如天冷想吃火鍋，買的人多、價格也被抬高），點描出的是供給線，跟情人節玫瑰、Moore 的生鐵是同一回事。' },
+    iv: { a: 1150, b: -5, x0: 2, x1: 88, color: '#4F7A61', name: 'IV',
+      msg: '<b>IV 只用颱風推出來的變動</b>：把平常週平均（30 元、1,000 顆）連到颱風過後平均（70 元、800 顆），斜率 −200 ÷ 40 ＝ <span class="big">−5</span>，就是設定的真答案。代價是標準誤比較大（2.27，OLS 是 1.90）。' }
+  };
+  var XMIN = 0, XMAX = 90, YMIN = 650, YMAX = 1250;
+  var X0 = 64, X1 = 620, YB = 280, YT = 14;
+  function sx(v){ return X0 + (X1 - X0) * (v - XMIN) / (XMAX - XMIN); }
+  function sy(v){ return YB - (YB - YT) * (v - YMIN) / (YMAX - YMIN); }
+
+  function render(k){
+    var svg = q('#iv-cab-svg');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    for (var y = 700; y <= 1200; y += 100) {
+      svg.appendChild(el('line', { x1: X0, x2: X1, y1: sy(y), y2: sy(y), stroke: '#ece7de', 'stroke-dasharray': '3 3' }));
+      svg.appendChild(el('text', { 'class': 'tick', x: X0 - 8, y: sy(y) + 4, 'text-anchor': 'end' }, y.toLocaleString('en-US')));
+    }
+    for (var x = 0; x <= 90; x += 10) {
+      svg.appendChild(el('line', { x1: sx(x), x2: sx(x), y1: YB, y2: YB + 4, stroke: '#8a8378' }));
+      if (x % 20 === 0) svg.appendChild(el('text', { 'class': 'tick', x: sx(x), y: YB + 20, 'text-anchor': 'middle' }, x));
+    }
+    svg.appendChild(el('line', { x1: X0, x2: X1, y1: YB, y2: YB, stroke: '#8a8378' }));
+    svg.appendChild(el('text', { 'class': 'tick', x: X1, y: YB + 42, 'text-anchor': 'end' }, '菜價（元）→'));
+    svg.appendChild(el('text', { 'class': 'tick', x: X0 + 6, y: YT + 10 }, '賣出（顆）'));
+    // 真正的需求線（不含亂動）
+    svg.appendChild(el('line', { x1: sx(2), y1: sy(1150 - 5 * 2), x2: sx(88), y2: sy(1150 - 5 * 88), stroke: '#b5ad9f', 'stroke-width': 2, 'stroke-dasharray': '2 4' }));
+
+    var d = L[k];
+    svg.appendChild(el('line', { x1: sx(d.x0), y1: sy(d.a + d.b * d.x0), x2: sx(d.x1), y2: sy(d.a + d.b * d.x1), stroke: d.color, 'stroke-width': 3, opacity: 0.9 }));
+
+    W.forEach(function(w, i){
+      var typh = i >= 8;
+      var dim = (k === 'nor' && typh) ? 0.3 : 1;
+      var c = el('circle', { cx: sx(w[0]), cy: sy(w[1]), r: 6, fill: typh ? '#C07A2C' : '#4E6E86', stroke: '#ffffff', 'stroke-width': 2, opacity: dim });
+      c.appendChild(el('title', {}, '第 ' + (i + 1) + ' 週' + (typh ? '（颱風過後）' : '') + '：菜價 ' + w[0] + ' 元、賣出 ' + w[1] + ' 顆'));
+      svg.appendChild(c);
+    });
+
+    if (k === 'iv') {
+      [[30, 1000, '平常週平均', 'end', -12, -14], [70, 800, '颱風過後平均', 'start', 14, 26]].forEach(function(m){
+        var mk = el('rect', { x: sx(m[0]) - 8, y: sy(m[1]) - 8, width: 16, height: 16, fill: '#ffffff', stroke: '#2d2a26', 'stroke-width': 2.5, transform: 'rotate(45 ' + sx(m[0]) + ' ' + sy(m[1]) + ')' });
+        mk.appendChild(el('title', {}, m[2] + '：菜價 ' + m[0] + ' 元、賣出 ' + m[1].toLocaleString('en-US') + ' 顆'));
+        svg.appendChild(mk);
+        svg.appendChild(el('text', { 'class': 'lab', x: sx(m[0]) + m[4], y: sy(m[1]) + m[5], 'text-anchor': m[3], fill: '#2d2a26' }, m[2]));
+      });
+    }
+    q('#iv-cab-out').innerHTML = d.msg;
+    svg.setAttribute('aria-label', '12 週菜價和賣出量，' + d.name + ' 的斜率 ' + (d.b > 0 ? '+' : '−') + Math.abs(d.b));
+    root.querySelectorAll('.seg button').forEach(function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-k') === k));
+    });
+  }
+  root.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){ render(b.getAttribute('data-k')); });
+  });
+  render('all');
+})();
+</script>
+</div>
+</div>
+<div class="key">OLS 混到需求亂動，低估了價格的影響；IV 只用颱風推出來的變動，答到 −5，代價是區間比較寬。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 16</b><p>老闆拿 OLS 的 −1.69 當依據，覺得漲價客人不太會跑，決定漲 10 元。實際上客人流失會比預期多還是少？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>比預期多。OLS 預期少賣 10 × 1.69 ≈ 17 顆，真正會少賣 10 × 5 ＝ 50 顆。OLS 低估了大家對價格的敏感度。</p></div>
+  </details>
+</div>
+</section>
+
+<!-- ============ 第四關 ============ -->
+<section class="stage" id="s4">
+<span class="stage-tag">第四關</span>
+<h2>Stata 實作：紐約魚市場</h2>
+<div class="aside">
+<strong>這份資料的來頭</strong>
+<p>Kathryn Graddy 在紐約的 Fulton 魚市場，收集了一位魚販賣牙鱈（whiting，常拿來做炸魚條）的交易紀錄，時間是 1991 年 12 月 2 日到 1992 年 5 月 8 日之間的 111 天，發表在 Graddy（1995）。Wooldridge 的計量課本把它整理成 fish 資料，共 97 天。Angrist、Graddy 和 Imbens（2000）用這份資料示範 IV，是現在教 IV 最常用的例子之一。</p>
+</div>
+<p><strong>說故事</strong>：浪大的日子，漁船出不了海 → 魚變少 → 價格變貴（相關性，推的是供給）。浪高不會讓紐約的客人更想吃魚，只會透過價格影響賣出量（排除限制）。</p>
+<p>跟第三關對照：</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th></th><th>第三關 高麗菜</th><th>第四關 魚市場</th></tr></thead>
+    <tbody>
+      <tr><td>Y（結果）</td><td>賣出</td><td><code>ltotqty</code>：當天總賣出量取 log</td></tr>
+      <tr><td>X（想知道效果的）</td><td>菜價</td><td><code>lavgprc</code>：當天平均價格取 log</td></tr>
+      <tr><td>工具</td><td>颱風過後</td><td><code>wave2</code>：前 2 天的最大浪高平均；<code>wave3</code>：前 3、4 天的最大浪高平均</td></tr>
+      <tr><td>控制變數</td><td>沒有</td><td><code>mon tues wed thurs</code>：星期幾（星期五是基準）</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li><strong>取 log</strong>：X、Y 都取 log 的時候，係數就是<strong>彈性</strong>：價格變動 1%，數量變動幾 %。</li>
+  <li><strong>兩個工具</strong>：wave2、wave3 一起交給 <a href="stata-cheatsheet.html#ivregress"><code>ivregress</code></a>，括號裡寫 <code>(lavgprc = wave2 wave3)</code>。</li>
+  <li><strong><a href="stata-cheatsheet.html#vce-robust"><code>vce(robust)</code></a></strong>：用<strong>穩健標準誤（robust standard errors）</strong>，不假設每天的誤差大小都一樣。</li>
+</ul>
+<div class="quiz">
+  <div class="q"><b>動動腦 17</b><p>浪大的日子漁船出不了海。浪高推的是需求線還是供給線？所以能描出哪一條線？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>推的是供給線（魚變少），需求線站著不動，所以能描出需求線，估出需求彈性。</p></div>
+  </details>
+</div>
+<h3>do 檔</h3>
+<p>Stata 16 可以跑；行尾 <code>//</code> 是 2026-12-19 用 Stata 16 實跑的數字；指令說明放在「<a href="stata-cheatsheet.html">Stata 基本指令小抄</a>」頁。</p>
+<a class="dl" href="data/iv_lesson4.do" download>⬇ 下載 do 檔 iv_lesson4.do</a>
+<details class="out"><summary>展開 do 檔完整 code</summary>
+<pre><code>* ====================================================================
+* IV <span class="w2">第</span><span class="w2">四</span><span class="w2">關</span><span class="w2">：</span>Stata <span class="w2">實</span><span class="w2">作</span><span class="w2">（</span>Stata 16<span class="w2">）</span>
+* <span class="w2">資</span><span class="w2">料</span><span class="w2">：</span>Wooldridge <span class="w2">的</span> fish<span class="w2">（</span><span class="w2">紐</span><span class="w2">約</span> Fulton <span class="w2">魚</span><span class="w2">市</span><span class="w2">場</span><span class="w2">，</span><span class="w2">牙</span><span class="w2">鱈</span><span class="w2">，</span>97 <span class="w2">天</span><span class="w2">）</span>
+* ====================================================================
+
+clear all
+set more off
+capture log close
+
+global work "C:\<span class="w2">我</span><span class="w2">的</span><span class="w2">資</span><span class="w2">料</span><span class="w2">夾</span>"     // <span class="w2">改</span><span class="w2">成</span><span class="w2">你</span><span class="w2">的</span><span class="w2">資</span><span class="w2">料</span><span class="w2">夾</span>
+
+log using "$work/iv_lesson4.log", replace text
+
+* ====================================================================
+* <span class="w2">讀</span><span class="w2">資</span><span class="w2">料</span>
+* ====================================================================
+capture which bcuse
+if _rc ssc install bcuse
+bcuse fish
+des
+sum ltotqty lavgprc wave2 wave3     // 97 <span class="w2">天</span>
+
+* ====================================================================
+* ⑤ <span class="w2">先</span><span class="w2">跑</span> OLS<span class="w2">（</span><span class="w2">等</span><span class="w2">一</span><span class="w2">下</span><span class="w2">拿</span><span class="w2">來</span><span class="w2">比</span><span class="w2">）</span>
+* ====================================================================
+reg ltotqty lavgprc mon tues wed thurs, vce(robust)     // lavgprc -0.525<span class="w2">（</span>p 0.002<span class="w2">）</span>
+estimates store ols
+
+* ====================================================================
+* ② <span class="w2">第</span><span class="w2">一</span><span class="w2">階</span><span class="w2">段</span>
+* ====================================================================
+reg lavgprc wave2 wave3 mon tues wed thurs, vce(robust)     // wave2 .094<span class="w2">、</span>wave3 .053
+test wave2 wave3                    // F 20.77
+
+* ====================================================================
+* ③ <span class="w2">簡</span><span class="w2">化</span><span class="w2">式</span>
+* ====================================================================
+reg ltotqty wave2 wave3 mon tues wed thurs, vce(robust)     // wave2 -.082<span class="w2">（</span>p .085<span class="w2">）</span><span class="w2">、</span>wave3 -.037<span class="w2">（</span>p .345<span class="w2">）</span>
+test wave2 wave3                    // F 3.47<span class="w2">（</span>p .0355<span class="w2">）</span>
+
+* ====================================================================
+* ④ 2SLS
+* ====================================================================
+ivregress 2sls ltotqty mon tues wed thurs (lavgprc = wave2 wave3), vce(robust)   // lavgprc -0.816<span class="w2">（</span>SE .323<span class="w2">，</span>p .012<span class="w2">）</span>
+estimates store iv
+estat firststage                    // Robust F 20.77
+
+* ====================================================================
+* ⑤ OLS vs 2SLS <span class="w2">並</span><span class="w2">排</span>
+* ====================================================================
+estimates table ols iv, b(%9.3f) se // OLS -0.525 vs 2SLS -0.816
+
+log close</code></pre>
+</details>
+<p>每個指令在做什麼 → <a href="stata-cheatsheet.html">Stata 基本指令小抄</a></p>
+<div class="aside">
+<p>步驟的順序：OLS 先跑起來存著（第 ⑤ 步要用），再照 ② 第一階段 → ③ 簡化式 → ④ 2SLS → ⑤ 並排比較。第 ① 步「說故事」在上面。</p>
+</div>
+<h3>讀輸出 1：OLS</h3>
+<details class="out"><summary>展開 Stata 輸出（OLS）</summary>
+<pre><code>. reg ltotqty lavgprc mon tues wed thurs, vce(robust)
+
+Linear regression                               Number of obs     =         97
+                                                F(5, 91)          =       8.63
+                                                Prob &gt; F          =     0.0000
+                                                R-squared         =     0.2168
+                                                Root MSE          =     .69504
+
+------------------------------------------------------------------------------
+             |               Robust
+     ltotqty |      Coef.   Std. Err.      t    P&gt;|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+     lavgprc |  -.5246553    .161579    -3.25   0.002    -.8456122   -.2036984
+         mon |  -.3109272   .2445861    -1.27   0.207    -.7967674     .174913
+        tues |  -.6827901   .2044422    -3.34   0.001     -1.08889   -.2766907
+         wed |  -.5338939   .2133237    -2.50   0.014    -.9576352   -.1101525
+       thurs |   .0672273   .1656234     0.41   0.686    -.2617633    .3962178
+       _cons |   8.244317   .1345196    61.29   0.000     7.977111    8.511524
+------------------------------------------------------------------------------</code></pre>
+</details>
+<h4>怎麼讀</h4>
+<ul>
+  <li>樣本數：97 天。</li>
+  <li><code>lavgprc</code> 係數 −0.525，p ＝ 0.002，顯著：價格漲 1%，賣出量少約 0.52%。</li>
+  <li>提醒：價格和數量是同時決定的，這個數字可能歪掉（就像第三關的 −1.69）。</li>
+</ul>
+<h3>讀輸出 2：第一階段</h3>
+<details class="out"><summary>展開 Stata 輸出（第一階段）</summary>
+<pre><code>. reg lavgprc wave2 wave3 mon tues wed thurs, vce(robust)
+
+Linear regression                               Number of obs     =         97
+                                                F(6, 90)          =       9.31
+                                                Prob &gt; F          =     0.0000
+                                                R-squared         =     0.3041
+                                                Root MSE          =     .34856
+
+------------------------------------------------------------------------------
+             |               Robust
+     lavgprc |      Coef.   Std. Err.      t    P&gt;|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+       wave2 |   .0944805   .0180429     5.24   0.000     .0586352    .1303258
+       wave3 |    .052566   .0168191     3.13   0.002     .0191519    .0859801
+         mon |  -.0120799   .1148977    -0.11   0.917    -.2403442    .2161843
+        tues |  -.0089759   .1221166    -0.07   0.942    -.2515817      .23363
+         wed |    .050547   .1113689     0.45   0.651    -.1707067    .2718008
+       thurs |   .1241912   .1030767     1.20   0.231    -.0805886     .328971
+       _cons |  -1.022801    .136276    -7.51   0.000    -1.293537   -.7520651
+------------------------------------------------------------------------------
+
+. test wave2 wave3
+
+ ( 1)  wave2 = 0
+ ( 2)  wave3 = 0
+
+       F(  2,    90) =   20.77
+            Prob &gt; F =    0.0000</code></pre>
+</details>
+<h4>怎麼讀</h4>
+<ul>
+  <li>樣本數：97 天。</li>
+  <li><code>wave2</code> 係數 0.094（p ＝ 0.000）、<code>wave3</code> 係數 0.053（p ＝ 0.002），都顯著：浪越高，價格越貴，工具推得動 X。</li>
+  <li>兩個工具一起檢定：F ＝ 20.77，大於 10，工具夠強。</li>
+  <li>提醒：別看右上角的 F(6, 90) ＝ 9.31，那是 6 個變數（含星期幾）一起檢定；判斷工具強不強，要看 <a href="stata-cheatsheet.html#test"><code>test</code></a> 那一行。</li>
+</ul>
+<h3>讀輸出 3：簡化式</h3>
+<details class="out"><summary>展開 Stata 輸出（簡化式）</summary>
+<pre><code>. reg ltotqty wave2 wave3 mon tues wed thurs, vce(robust)
+
+Linear regression                               Number of obs     =         97
+                                                F(6, 90)          =       6.03
+                                                Prob &gt; F          =     0.0000
+                                                R-squared         =     0.1957
+                                                Root MSE          =     .70825
+
+------------------------------------------------------------------------------
+             |               Robust
+     ltotqty |      Coef.   Std. Err.      t    P&gt;|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+       wave2 |  -.0819351   .0470188    -1.74   0.085    -.1753461    .0114758
+       wave3 |  -.0370146    .038975    -0.95   0.345    -.1144452     .040416
+         mon |  -.2947479   .2575789    -1.14   0.256    -.8064732    .2169775
+        tues |  -.6799152   .2048746    -3.32   0.001    -1.086934    -.272896
+         wed |  -.5674626   .2172681    -2.61   0.011    -.9991036   -.1358215
+       thurs |  -.0097985    .170626    -0.06   0.954    -.3487768    .3291798
+       _cons |   8.995572   .2577386    34.90   0.000     8.483529    9.507614
+------------------------------------------------------------------------------
+
+. test wave2 wave3
+
+ ( 1)  wave2 = 0
+ ( 2)  wave3 = 0
+
+       F(  2,    90) =    3.47
+            Prob &gt; F =    0.0355</code></pre>
+</details>
+<h4>怎麼讀</h4>
+<ul>
+  <li>樣本數：97 天。</li>
+  <li><code>wave2</code> 係數 −0.082（p ＝ 0.085）、<code>wave3</code> 係數 −0.037（p ＝ 0.345）：方向都是負的（浪大的日子賣得少），單看一個都不顯著。</li>
+  <li>兩個一起檢定：F ＝ 3.47，p ＝ 0.0355，小於 0.05，一起看是顯著的。</li>
+  <li>提醒：簡化式方向對、一起顯著，才往下算 2SLS。</li>
+</ul>
+<h3>讀輸出 4：2SLS</h3>
+<details class="out"><summary>展開 Stata 輸出（2SLS）</summary>
+<pre><code>. ivregress 2sls ltotqty mon tues wed thurs (lavgprc = wave2 wave3), vce(robust)
+
+Instrumental variables (2SLS) regression          Number of obs   =         97
+                                                  Wald chi2(5)    =      29.85
+                                                  Prob &gt; chi2     =     0.0000
+                                                  R-squared       =     0.1933
+                                                  Root MSE        =     .68324
+
+------------------------------------------------------------------------------
+             |               Robust
+     ltotqty |      Coef.   Std. Err.      z    P&gt;|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+     lavgprc |  -.8158181   .3234294    -2.52   0.012    -1.449728   -.1819082
+         mon |  -.3074355   .2374609    -1.29   0.195    -.7728503    .1579794
+        tues |  -.6847291   .2005469    -3.41   0.001    -1.077794   -.2916644
+         wed |  -.5206143   .2126399    -2.45   0.014    -.9373809   -.1038477
+       thurs |   .0947568   .1647731     0.58   0.565    -.2281925    .4177061
+       _cons |   8.164099   .1569426    52.02   0.000     7.856497    8.471701
+------------------------------------------------------------------------------
+Instrumented:  lavgprc
+Instruments:   mon tues wed thurs wave2 wave3
+
+. estat firststage
+
+  First-stage regression summary statistics
+  --------------------------------------------------------------------------
+               |            Adjusted      Partial       Robust
+      Variable |   R-sq.       R-sq.        R-sq.       F(2,90)   Prob &gt; F
+  -------------+------------------------------------------------------------
+       lavgprc |  0.3041      0.2577       0.2980       20.7727    0.0000
+  --------------------------------------------------------------------------</code></pre>
+</details>
+<h4>怎麼讀</h4>
+<ul>
+  <li>樣本數：97 天。</li>
+  <li><code>lavgprc</code> 係數 −0.816，p ＝ 0.012，顯著：價格漲 1%，賣出量少約 0.82%。這就是牙鱈的需求彈性。</li>
+  <li><a href="stata-cheatsheet.html#estat-firststage"><code>estat firststage</code></a> 的 Robust F ＝ 20.77，跟讀輸出 2 的 <code>test</code> 一樣，工具夠強。</li>
+  <li>提醒：表下面 Instrumented 是被工具換掉的 X；Instruments 也列了星期幾，因為控制變數會自己當自己的工具。</li>
+</ul>
+<h3>讀輸出 5：OLS 和 2SLS 並排</h3>
+<details class="out"><summary>展開 Stata 輸出（OLS 和 2SLS 並排）</summary>
+<pre><code>. estimates table ols iv, b(%9.3f) se
+
+--------------------------------------
+    Variable |    ols         iv      
+-------------+------------------------
+     lavgprc |    -0.525      -0.816  
+             |     0.162       0.323  
+         mon |    -0.311      -0.307  
+             |     0.245       0.237  
+        tues |    -0.683      -0.685  
+             |     0.204       0.201  
+         wed |    -0.534      -0.521  
+             |     0.213       0.213  
+       thurs |     0.067       0.095  
+             |     0.166       0.165  
+       _cons |     8.244       8.164  
+             |     0.135       0.157  
+--------------------------------------
+                          legend: b/se</code></pre>
+</details>
+<h4>怎麼讀</h4>
+<ul>
+  <li>每個變數兩行：上面是係數，下面是標準誤。</li>
+  <li>OLS −0.525 vs 2SLS −0.816：跟第三關一樣，OLS 的絕對值比較小，低估了價格的影響；2SLS 的標準誤比較大（0.323 vs 0.162），這是 IV 的代價。</li>
+  <li>提醒：彈性 −0.82 剛好跟 Wright 算的亞麻籽需求彈性 −0.80 很像（巧合，但好記）。</li>
+</ul>
+<div class="key">紐約魚市場的牙鱈，用浪高當工具，需求彈性約 −0.82；OLS 的 −0.52 低估了。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 18</b><p>第一階段的迴歸表右上角寫 F(6, 90) ＝ 9.31，下面 <code>test wave2 wave3</code> 寫 F(2, 90) ＝ 20.77。判斷工具強不強，要看哪一個？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>看 20.77。它只檢定兩個工具（wave2、wave3）；右上角的 9.31 把星期幾也一起算進去了。</p></div>
+  </details>
+</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 19</b><p>2SLS 的 <code>lavgprc</code> 係數是 −0.816。用一句話說它的意思。</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>牙鱈價格漲 1%，賣出量大約少 0.82%（需求彈性約 −0.82）。</p></div>
+  </details>
+</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 20</b><p>OLS 算出 −0.525，2SLS 算出 −0.816。為什麼 OLS 的數字比較接近 0？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>價格和數量是同時決定的，OLS 混到了需求亂動造成的變動（往右上斜），把答案拉向 0。2SLS 只用浪高推出來的變動，所以比較大。</p></div>
+  </details>
+</div>
+</section>
+
+<!-- ============ 常見誤會 ============ -->
+<section class="stage" id="myth">
+<span class="stage-tag">常見誤會</span>
+<h2>六個常見誤會</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>❌ 常見誤會</th><th>✅ 其實是</th></tr></thead>
+    <tbody>
+      <tr><td>任何跟 X 有關的變數都能當工具</td><td>還要通過排除限制：只能經過 X 影響 Y。天氣熱跟珍奶價格有關，可是它也直接讓人更想喝</td></tr>
+      <tr><td>排除限制可以用資料證明</td><td>沒辦法，只能說故事、講道理；資料能檢查的只有相關性（第一階段）</td></tr>
+      <tr><td>工具弱一點沒關係，有就好</td><td>弱工具的答案會亂跳，還會被拉回 OLS 那邊；第一階段 F 看 <code>test</code> 那一行，要大於 10</td></tr>
+      <tr><td>IV 估的是所有人的效果</td><td>估到的是被工具推動那群人的效果（LATE），換一個工具可能就不一樣</td></tr>
+      <tr><td>IV 比 OLS 準，所以一律用 IV</td><td>IV 只用一部分的變動，標準誤比較大；工具不好的時候，IV 可能比 OLS 還歪</td></tr>
+      <tr><td>信賴區間包含 0，就是證明沒效果</td><td>要看區間寬不寬：窄的才代表真的沒什麼效果；寬的只是說不準</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<!-- ============ 總整理 ============ -->
+<section class="stage" id="sum">
+<span class="stage-tag">總整理</span>
+<h2>一次看完</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>步驟</th><th>要做什麼</th><th>第三關 高麗菜</th><th>第四關 魚市場</th><th>Stata</th></tr></thead>
+    <tbody>
+      <tr><td>① 說故事</td><td>講清楚工具為什麼推得動 X、又只走 X 這條路</td><td>颱風過後那週菜變少</td><td>浪大漁船出不了海</td><td>—</td></tr>
+      <tr><td>② 第一階段</td><td>工具對 X 跑迴歸，F 大於 10</td><td>＋40，F 32.4</td><td>wave2 0.094、wave3 0.053，F 20.77</td><td><code>reg x 工具 控制</code> ＋ <code>test</code></td></tr>
+      <tr><td>③ 簡化式</td><td>工具對 Y 跑迴歸，看得到效果</td><td>−200</td><td>一起檢定 p ＝ 0.0355</td><td><code>reg y 工具 控制</code> ＋ <code>test</code></td></tr>
+      <tr><td>④ 2SLS</td><td>簡化式 ÷ 第一階段</td><td>−5</td><td>−0.816</td><td><code>ivregress 2sls</code> ＋ <code>estat firststage</code></td></tr>
+      <tr><td>⑤ 跟 OLS 比</td><td>看 OLS 歪多少、IV 的代價</td><td>OLS −1.69</td><td>OLS −0.525</td><td><a href="stata-cheatsheet.html#estimates"><code>estimates table</code></a></td></tr>
+    </tbody>
+  </table>
+</div>
+<h4>三句話收尾</h4>
+<ol>
+  <li>X 和 Y 互相影響，或有看不到的東西纏在一起時，OLS 會歪。</li>
+  <li>好工具＝推得動 X＋只走 X 這條路。</li>
+  <li>2SLS 只用工具推出來的乾淨變動估效果，估到的是被工具推動那群人的效果。</li>
+</ol>
+</section>
+
+<!-- ============ 補充 ============ -->
+<section class="stage" id="extra">
+<span class="stage-tag">補充</span>
+<h2>Wright 的另一種算法、延伸閱讀、下一站 RDD</h2>
+<h3>補充 1｜Wright 的另一種算法</h3>
+<p>除了引進外部因素，Wright 還用了另一種方法：把相鄰兩年「價格和數量同方向變動」和「反方向變動」的觀察分開算。算出來奶油供給彈性 1.65、需求彈性 −0.53；亞麻籽 1.88、−0.81。兩種方法的數字很接近，Wright 的結論（供給有彈性、需求缺乏彈性）就更站得住腳。</p>
+<h3>補充 2｜延伸閱讀</h3>
+<ul>
+  <li>Angrist, Graddy &amp; Imbens（2000）：fish 資料的出處。</li>
+  <li>Duflo &amp; Pande（2007）：用河川坡度當工具，看灌溉與農業產出；進階。</li>
+</ul>
+<h3>補充 3｜下一站 RDD</h3>
+<p>下一頁的<a href="rdd.html">斷點迴歸（RDD）</a>有一種叫 fuzzy RD：過了斷點，參加的機率跳一大截，但不是每個人都參加。這時候「有沒有過斷點」就是工具，fuzzy RD 就是斷點上的 IV。</p>
+</section>
+
+<section class="refs" id="refs">
+<h2>參考資料</h2>
+<p class="refs-note">文中的情人節玫瑰、珍奶、補習、冰淇淋、減肥茶、抽籤送補習券、12 週高麗菜都是教學用假設例子；論文的數字都來自下面列的文獻。第四關的輸出是用 Stata 16 跑的。</p>
+<ol>
+  <li>Wright, Philip G. (1928). <i>The Tariff on Animal and Vegetable Oils</i>. New York: Macmillan.<span>附錄 B（原書 pages 286–319）</span></li>
+  <li>Wright, Philip G. (2025). Effects of a duty on price and output with special reference to butter and flaxseed. <i>The Econometrics Journal</i>, Volume 28, Issue 1, pages 21–40.<span>附錄 B 重新排版，第一關的數字都出自這份</span></li>
+  <li>Abbring, Jaap H., Victor Chernozhukov, and Iván Fernández-Val (2025). Philip G. Wright, directed acyclic graphs, and instrumental variables. <i>The Econometrics Journal</i>, Volume 28, Issue 1, pages 1–20.（免費版 arXiv: 2501.16395）<span>重排版的導讀</span></li>
+  <li>Stock, James H., and Francesco Trebbi (2003). Retrospectives: Who invented instrumental variable regression? <i>Journal of Economic Perspectives</i>, Volume 17, Issue 3, pages 177–194.<span>第一關的來頭、第二幕作者之謎</span></li>
+  <li>Moore, Henry L. (1914). <i>Economic Cycles: Their Law and Cause</i>. New York: Macmillan.<span>往右上斜的生鐵「需求線」</span></li>
+  <li>Wright, Philip G. (1915). Moore's Economic Cycles. <i>Quarterly Journal of Economics</i>, Volume 29, Issue 4, pages 631–641.<span>Philip 的書評</span></li>
+  <li>Imbens, Guido W., and Joshua D. Angrist (1994). Identification and estimation of local average treatment effects. <i>Econometrica</i>, Volume 62, Issue 2, pages 467–475.<span>LATE</span></li>
+  <li>Staiger, Douglas, and James H. Stock (1997). Instrumental variables regression with weak instruments. <i>Econometrica</i>, Volume 65, Issue 3, pages 557–586.<span>第一階段 F 大於 10</span></li>
+  <li>Lee, David S., Justin McCrary, Marcelo J. Moreira, and Jack Porter (2022). Valid t-ratio inference for IV. <i>American Economic Review</i>, Volume 112, Issue 10, pages 3260–3290.<span>第二關 ④ 進階摺疊框（F 104.7）</span></li>
+  <li>Graddy, Kathryn (1995). Testing for imperfect competition at the Fulton fish market. <i>RAND Journal of Economics</i>, Volume 26, Issue 1, pages 75–92.<span>fish 資料的原始研究</span></li>
+  <li>Angrist, Joshua D., Kathryn Graddy, and Guido W. Imbens (2000). The interpretation of instrumental variables estimators in simultaneous equations models with an application to the demand for fish. <i>Review of Economic Studies</i>, Volume 67, Issue 3, pages 499–527.<span>fish 資料的出處（延伸閱讀）</span></li>
+  <li>Imbens, Guido W. (2014). Instrumental variables: An econometrician's perspective. <i>Statistical Science</i>, Volume 29, Issue 3, pages 323–358.<span>魚市場資料的細節（牙鱈、111 天）</span></li>
+  <li>Duflo, Esther, and Rohini Pande (2007). Dams. <i>Quarterly Journal of Economics</i>, Volume 122, Issue 2, pages 601–646.<span>延伸閱讀</span></li>
+  <li>Wooldridge, Jeffrey M. (2020). <i>Introductory Econometrics: A Modern Approach</i>, 7th edition. Boston: Cengage.<span>fish 資料集</span></li>
+  <li>Baum, Christopher F. (2012). BCUSE: Stata module to access instructional datasets on Boston College server. Statistical Software Components S457508, Boston College Department of Economics.<span><a href="stata-cheatsheet.html#bcuse"><code>bcuse fish</code></a></span></li>
+  <li>StataCorp (2019). <i>Stata Base Reference Manual, Release 16</i>. College Station, TX: Stata Press.<span><code>ivregress</code>、<code>estat firststage</code></span></li>
+</ol>
+</section>
+
+
+  <nav class="pager" aria-label="上一頁／下一頁">
+    <a class="prev" href="psm.html" rel="prev">← 上一頁：傾向分數配對 PSM</a>
+    <a class="next" href="rdd.html" rel="next">下一頁：斷點迴歸 RDD →</a>
+  </nav>
+
+  <footer><a href="index.html">← 回學習筆記</a> · © 2026 · Built with GitHub Pages</footer>
+
+<script data-goatcounter="https://crab.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

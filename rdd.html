@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>斷點迴歸（RDD）</title>
+<meta name="description" content="用 Dell 的秘魯 mita、美食 App 半顆星、植保無人機補助學斷點迴歸（RDD）：四關教學、3 個互動元件、20 題動動腦、Stata 16.0 實作">
+<style>
+  :root{
+    color-scheme:light only;
+    --paper:#faf8f4;
+    --surface:#fff;
+    --ink:#2d2a26;
+    --muted:#6f685d;
+    --faint:#9a9284;
+    --line:#ece7de;
+    --line-2:#ddd6ca;
+    --study:#f0f5f2;
+    --study-line:#dde9e2;
+    --study-ink:#3d6b52;
+    --key:#fdf6e6;
+    --key-line:#efdfb8;
+    --code-bg:#2f2b27;
+    --code-ink:#f1ece4;
+  }
+  html{background:var(--paper);}
+  *{box-sizing:border-box;}
+  body{
+    font-family:"Microsoft JhengHei","微軟正黑體",system-ui,sans-serif;
+    max-width:820px;margin:0 auto;padding:40px 16px 56px;
+    color:var(--ink);background:var(--paper);line-height:1.8;font-size:16px;
+  }
+  @media (min-width:600px){ body{padding:56px 24px;} }
+  a{color:var(--study-ink);}
+  .back{display:inline-block;font-size:14px;color:var(--faint);text-decoration:none;margin-bottom:28px;}
+  .back:hover{color:var(--ink);}
+  header{margin-bottom:36px;}
+  .eyebrow{font-size:13px;color:var(--study-ink);letter-spacing:.05em;margin:0 0 6px;}
+  h1{font-size:30px;line-height:1.35;margin:0 0 10px;text-wrap:balance;}
+  .sub{color:var(--muted);font-size:16px;margin:0;}
+
+  nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:48px;}
+  nav.toc strong{font-size:14px;color:var(--faint);font-weight:600;}
+  nav.toc ol{margin:6px 0 0;padding-left:1.4em;}
+  nav.toc a{text-decoration:none;}
+  nav.toc a:hover{text-decoration:underline;}
+
+  section.stage{margin-bottom:64px;scroll-margin-top:24px;}
+  .stage-tag{display:inline-block;font-size:12px;font-weight:600;color:var(--study-ink);
+    background:var(--study);border:1px solid var(--study-line);border-radius:20px;padding:1px 10px;margin-bottom:8px;}
+  h2{font-size:24px;line-height:1.4;margin:0 0 20px;text-wrap:balance;}
+  h3{font-size:18px;margin:32px 0 8px;}
+  h4{font-size:16px;margin:24px 0 6px;color:var(--muted);}
+  p{margin:0 0 14px;}
+  ul,ol{margin:0 0 14px;padding-left:1.4em;}
+  li{margin-bottom:4px;}
+
+  .table-wrap{overflow-x:auto;margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;}
+  th,td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#f6f3ed;font-weight:600;white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  td.hl{background:var(--key);font-weight:600;}
+  #sum td:first-child{white-space:nowrap;font-weight:600;}
+  .note{font-size:13px;color:var(--faint);margin-top:-10px;}
+
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:14px 16px;
+    overflow-x:auto;font-size:14px;line-height:1.7;margin:14px 0 18px;}
+  code{font-family:"Cascadia Mono",Consolas,ui-monospace,monospace;}
+  :not(pre)>code{background:#f1ede5;border-radius:5px;padding:.1em .4em;font-size:.9em;}
+  pre .c{color:#a9a193;}
+
+  .key{background:var(--key);border:1px solid var(--key-line);border-radius:12px;padding:14px 18px;margin:20px 0;font-weight:600;}
+  .key::before{content:"📌 一句話重點";display:block;font-size:13px;color:#9b7a2e;font-weight:600;margin-bottom:2px;}
+  .aside{background:var(--study);border:1px solid var(--study-line);border-radius:12px;padding:14px 18px;margin:16px 0 20px;}
+  .aside > strong:first-child{display:block;margin-bottom:4px;}
+  .aside p:last-child{margin-bottom:0;}
+
+  .cutline{margin:14px 0 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px 6px;}
+  .cutline svg{display:block;width:100%;height:auto;}
+  .cutline text{font-family:inherit;}
+  .cutline .cut{font-size:14px;font-weight:600;fill:#2d2a26;}
+  .cutline .bd{font-size:15px;font-weight:600;fill:#2d2a26;}
+  .cutline .ax{font-size:13px;fill:#8a8378;}
+  #sum .table-wrap.wide{width:min(1080px,calc(100vw - 32px));margin-left:calc(50% - min(540px,50vw - 16px));}
+  #sum .table-wrap.wide code{white-space:nowrap;}
+  .term{margin:-10px 0 18px;color:var(--muted);font-size:15px;}
+  .term b{color:var(--ink);}
+  .pat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0 8px;}
+  .pat{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;}
+  .pat svg{display:block;width:100%;height:auto;}
+  .pat svg text.t{font-family:inherit;font-size:9px;fill:#9a9284;}
+  .pat .z{stroke:#ddd6ca;stroke-width:1;}
+  .pat .ev{stroke:#C07A2C;stroke-width:1.2;stroke-dasharray:4 3;}
+  .pat .ci{stroke:#4E6E86;stroke-width:1.8;opacity:.4;}
+  .pat .pt{fill:#4E6E86;}
+  .pat figcaption b{display:block;font-size:14px;margin-top:4px;}
+  .pat figcaption span{display:block;font-size:13px;color:var(--muted);line-height:1.5;}
+  .pat.ok .pt{fill:#4F7A61;} .pat.ok .ci{stroke:#4F7A61;}
+  .pat.warn .pt{fill:#C07A2C;} .pat.warn .ci{stroke:#C07A2C;}
+  .pat.bad .pt{fill:#A8452F;} .pat.bad .ci{stroke:#A8452F;}
+  .pat.mute .pt{fill:#8a8378;} .pat.mute .ci{stroke:#8a8378;}
+  .play-h{font-size:18px;margin:34px 0 4px;}
+  .play-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:12px 0 8px;}
+  .play-grid .playcard{margin:0;height:100%;display:flex;flex-direction:column;}
+  .play-grid .pc-tag{align-self:flex-start;}
+  .play-grid .pc-go{margin-top:auto;padding-top:14px;}
+  .playcard{display:block;text-decoration:none;color:inherit;background:var(--study);
+    border:1px solid var(--study-line);border-radius:16px;padding:20px 22px;margin:28px 0 8px;
+    transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;}
+  .playcard:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.07);border-color:#c3ddce;}
+  .pc-tag{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:var(--study-ink);
+    border-radius:20px;padding:2px 11px;margin-bottom:10px;}
+  .pc-title{display:block;font-size:20px;font-weight:700;line-height:1.35;}
+  .pc-desc{display:block;font-size:15px;color:var(--muted);margin-top:6px;}
+  .pc-list{display:block;font-size:14px;color:var(--faint);margin-top:8px;}
+  .pc-go{display:inline-block;margin-top:14px;font-size:15px;font-weight:600;color:var(--study-ink);}
+  .widget{margin:18px 0 22px;}
+  .widget-hint{font-size:14px;color:var(--muted);margin:0 0 8px;}
+
+  .quiz{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--study-ink);
+    border-radius:12px;margin:22px 0;overflow:hidden;}
+  .quiz .q{padding:14px 18px 4px;}
+  .quiz .q b{display:block;font-size:13px;color:var(--study-ink);margin-bottom:2px;}
+  .quiz .q p{margin:0;}
+  .quiz summary{cursor:pointer;list-style:none;padding:8px 18px 14px;font-size:15px;color:var(--study-ink);font-weight:600;}
+  .quiz summary::-webkit-details-marker{display:none;}
+  .quiz summary::before{content:"▸ ";}
+  .quiz details[open] summary::before{content:"▾ ";}
+  .quiz summary:focus-visible{outline:2px solid var(--study-ink);outline-offset:-2px;}
+  .quiz .a{padding:12px 18px 14px;border-top:1px dashed var(--line-2);background:#fbfaf7;}
+  .quiz .a p:last-child{margin-bottom:0;}
+
+  .refs{border-top:1px solid var(--line);padding-top:28px;margin-top:8px;scroll-margin-top:24px;}
+  .refs h2{font-size:18px;margin-bottom:8px;}
+  .refs-note{font-size:14px;color:var(--muted);}
+  .refs ol{font-size:14px;line-height:1.7;color:var(--muted);padding-left:1.6em;}
+  .refs li{margin-bottom:10px;}
+  .refs li span{display:block;font-size:12.5px;color:var(--faint);}
+  .refs li span::before{content:"→ ";}
+  footer{margin-top:60px;color:#b0a898;font-size:13px;text-align:center;}
+  footer a{color:inherit;}
+
+  pre{white-space:pre;background:#f6f3ed;color:var(--ink);border:1px solid var(--line-2);}
+  .dl{background:var(--study);border:1px solid var(--study-line);border-radius:10px;padding:8px 16px;text-decoration:none;}
+  .dl:hover{border-color:#c3ddce;}
+  details.out{background:var(--surface);border:1px solid var(--line-2);border-radius:12px;margin:14px 0 18px;}
+  details.out summary{cursor:pointer;list-style:none;padding:10px 16px;font-size:15px;font-weight:600;color:var(--study-ink);}
+  details.out summary::-webkit-details-marker{display:none;}
+  details.out summary::before{content:"▸ ";}
+  details.out[open] summary::before{content:"▾ ";}
+  details.out summary:focus-visible{outline:2px solid var(--study-ink);outline-offset:-2px;border-radius:12px;}
+  details.out pre{margin:0 10px 10px;}
+  details.out .shot{margin:0 10px 10px;}
+  pre .w2{display:inline-block;width:2ch;text-align:center;}
+  .shot{margin:14px 0 18px;}
+  .shot img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#fff;}
+  .dl{display:inline-block;margin:0 0 18px;font-weight:600;}
+  .key.mn::before{content:"📌 口訣";}
+  .terms .table-wrap{margin:8px 0 2px;}
+  .terms td:first-child{white-space:nowrap;}
+  details.fold .fold-body{padding:0 18px 4px;}
+  details.fold .fold-body ul{margin-top:0;}
+  .formula{background:var(--surface);border:1px solid var(--line-2);border-radius:12px;padding:14px 16px;margin:14px 0 10px;overflow-x:auto;position:relative;}
+  .formula math{font-size:1.3em;}
+  .formula .f-tag{display:inline-block;font-size:12px;color:var(--study-ink);background:var(--study);border-radius:999px;padding:0 8px;margin-bottom:2px;}
+  .formula mtd{padding:4px 2px;}
+  .f-legend,.f-note{font-size:15px;color:var(--muted);}
+  .terms h3{margin-top:0;}
+  .terms{margin-bottom:56px;}
+.formula mi.bar{border-top:.09em solid currentColor;padding-top:.06em}
+  .shot figcaption{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.6;}
+  .rd-fig svg{max-width:600px;margin:0 auto;}
+  .rd-fig .cap{max-width:600px;margin:0 auto 4px;font-size:14px;color:var(--muted);}
+  .formula math+math{margin-top:16px;}
+  .f-legend sub{font-size:.75em;line-height:0;}
+  .pager{display:flex;gap:12px;margin:48px 0 0;}
+  .pager a{flex:0 1 calc(50% - 6px);display:flex;align-items:center;min-height:52px;padding:10px 18px;background:var(--study);border:1px solid var(--study-line);border-radius:12px;text-decoration:none;font-size:15px;font-weight:600;line-height:1.5;}
+  .pager a:hover{border-color:#c3ddce;}
+  .pager a:focus-visible{outline:2px solid var(--study-ink);outline-offset:2px;}
+  .pager .next{margin-left:auto;justify-content:flex-end;text-align:right;}
+  @media (max-width:560px){ .pager{flex-direction:column;} .pager a{flex:none;width:100%;} }
+  .pager + footer{margin-top:36px;}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+  <a class="back" href="index.html">← 回學習筆記</a>
+
+  <header>
+    <p class="eyebrow">計量分析方法</p>
+    <h1>斷點迴歸 RDD</h1>
+    <p class="sub">有一條門檻決定誰有、誰沒有的時候，只比剛好在門檻兩邊的人</p>
+  </header>
+  <p class="term"><b>RDD</b>＝斷點迴歸（<i>Regression Discontinuity Design</i>）</p>
+
+<nav class="toc" aria-label="目錄">
+  <strong>目錄</strong>
+  <ol>
+    <li><a href="#terms">名詞小卡</a></li>
+    <li><a href="#s1">第一關｜經典案例：Dell（2010）秘魯的一條線</a></li>
+    <li><a href="#s2">第二關｜核心觀念</a></li>
+    <li><a href="#s3">第三關｜五個步驟：植保無人機補助</a></li>
+    <li><a href="#s4">第四關｜Stata 實作：無人機補助跑一遍</a></li>
+    <li><a href="#myth">常見誤會</a></li>
+    <li><a href="#sum">總整理</a></li>
+    <li><a href="#extra">補充｜真實資料、延伸閱讀、四種方法怎麼選</a></li>
+    <li><a href="#refs">參考資料</a></li>
+  </ol>
+</nav>
+
+<section class="terms" id="terms">
+<h3>名詞小卡</h3>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>名詞</th><th>英文全名</th><th>一句話定義</th></tr></thead>
+    <tbody>
+      <tr><td>RDD</td><td>斷點迴歸（Regression Discontinuity Design）</td><td>有沒有接受處理，看某個數字有沒有超過門檻時，比較剛好在門檻兩邊的人，看結果跳了多少</td></tr>
+      <tr><td>驅動變數</td><td>Running variable</td><td>決定你站在門檻哪一邊的那個數字，例如身高、耕作面積</td></tr>
+      <tr><td>斷點</td><td>Cutoff</td><td>驅動變數上的那條門檻，常寫成 c</td></tr>
+      <tr><td>清楚斷點</td><td>Sharp RD</td><td>跨過斷點就一定有處理，機率從 0% 直接跳到 100%</td></tr>
+      <tr><td>模糊斷點</td><td>Fuzzy RD</td><td>跨過斷點只是「可以有」，處理的機率往上跳，但不是每個人都有</td></tr>
+      <tr><td>連續性假設</td><td>Continuity assumption</td><td>除了處理以外，其他條件在斷點兩邊都要平滑，不能也在斷點上跳</td></tr>
+      <tr><td>操弄</td><td>Manipulation</td><td>有人故意把自己擠到斷點想要的那一邊</td></tr>
+      <tr><td>頻寬</td><td>Bandwidth</td><td>斷點左右各拿多寬的範圍來比，常寫成 h</td></tr>
+      <tr><td>局部線性迴歸</td><td>Local linear regression</td><td>只用頻寬裡面的資料，斷點兩邊各畫一條直線，看兩條線在斷點差多少</td></tr>
+      <tr><td>密度檢定</td><td>Density test</td><td>檢查人數在斷點兩邊有沒有突然斷掉，用來抓操弄</td></tr>
+      <tr><td>共變數平衡</td><td>Covariate balance</td><td>檢查年齡、去年收入這些不該被影響的條件，在斷點有沒有跳</td></tr>
+      <tr><td>安慰劑斷點</td><td>Placebo cutoff</td><td>在沒有政策的地方假裝有斷點，看結果會不會也跳；不跳才對</td></tr>
+      <tr><td>外部效度</td><td>External validity</td><td>結果能不能推到研究以外的人、地方、時間</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<!-- ============ 第一關 ============ -->
+<section class="stage" id="s1">
+<span class="stage-tag">第一關</span>
+<h2>經典案例：Dell（2010）秘魯的一條線</h2>
+<div class="aside">
+<strong>這個案例的來頭</strong>
+<p>經濟學家 Melissa Dell 在 2010 年發表〈The Persistent Effects of Peru's Mining Mita〉（秘魯採礦勞役的長期影響），登在頂尖期刊 Econometrica，是 RDD 最常被拿來教的例子之一。Dell 在 2020 年拿到 John Bates Clark 獎章。</p>
+</div>
+<h3>① 故事：1573 年畫下的一條線</h3>
+<ul>
+  <li>1545 年，西班牙人在 Potosí（今天的玻利維亞）發現整個帝國最大的銀礦。煉銀要用的水銀，來自秘魯的 Huancavelica 汞礦。</li>
+  <li>1573 年起，殖民政府在一塊連在一起的區域裡規定：每個原住民村莊要派出成年男性的七分之一，輪流去這兩個礦場做苦工。這套強迫勞役叫 <strong>mita</strong>。區域外的村莊，一個人都不用派。</li>
+  <li>1812 年 mita 廢除，前後實施快 240 年。</li>
+  <li><strong>線是怎麼畫的</strong>：看離礦場多遠（太遠的話路費和管理成本太高），還有海拔（官員認為只有高地人撐得住高山礦場的苦工）。</li>
+</ul>
+<p>廢除快 200 年後的今天：</p>
+<ul>
+  <li>線內的家戶消費，比線外少約 <strong>25%</strong>。</li>
+  <li>線內兒童發育遲緩的比例，多約 <strong>6 個百分點</strong>（這一帶平均大約 40%）。</li>
+</ul>
+<h3>② 為什麼不能直接比「線內全部 vs 線外全部」</h3>
+<p>線是照離礦場遠近和海拔畫的，線內和線外整片比起來，地形、交通本來就可能不一樣。這樣比出來的差距，分不清是 mita 造成的，還是兩邊本來就不同。</p>
+<p><strong>Dell 的做法：只看緊貼著線兩邊的村子。</strong>她挑的那段線橫跨安地斯山脈，兩邊的海拔、住的族群都沒有明顯差別。剛好在線內和剛好在線外的村子，差別就是祖先有沒有被抓去挖礦。所以結果在線上「跳」了多少，就是 mita 的效果。</p>
+<p>她把範圍一路縮窄，答案都差不多：</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>只看離線多近</th><th>家戶消費（取 log）</th><th>樣本數</th><th>兒童發育遲緩</th><th>樣本數</th></tr></thead>
+    <tbody>
+      <tr><td>100 公里內</td><td>−0.277</td><td>1,478 戶</td><td>＋0.073</td><td>158,848 人</td></tr>
+      <tr><td>75 公里內</td><td>−0.230</td><td>1,161 戶</td><td>＋0.061</td><td>115,761 人</td></tr>
+      <tr><td>50 公里內</td><td>−0.224</td><td>1,013 戶</td><td>＋0.064</td><td>100,446 人</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li><strong>怎麼讀</strong>：六個數字都顯著。消費取了 log，−0.224 到 −0.277 大約是少 20% 到 24%；發育遲緩多 6 到 7 個百分點。</li>
+</ul>
+<p><strong>斷點迴歸（RDD，Regression Discontinuity Design）</strong>就是這個做法：有沒有接受處理，看某個數字有沒有超過一條門檻時，比較剛好在門檻兩邊的人，看結果在門檻上有沒有突然跳一下，跳多少就是效果。那條門檻叫<strong>斷點（cutoff）</strong>。</p>
+<ul>
+  <li><strong>比喻：趕末班車。</strong>車門關上的那一刻，剛好擠上車的人和剛好被關在門外的人，其實差不多，一樣跑得氣喘吁吁。想知道「搭上末班車」帶來什麼差別，比這兩群人最公平。</li>
+</ul>
+<div class="key">斷點兩邊「差一點點」的人本來就差不多，結果在斷點上跳了多少，就是處理的效果。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 1</b><p>電影院規定：身高 110 公分以下的小孩免費入場。想知道「免費」會不會讓家長更常帶小孩來看電影，應該比哪兩群小孩：100 公分和 130 公分，還是 109 公分和 111 公分？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>109 公分和 111 公分。他們幾乎一樣大，只差在一個免費、一個要買票。100 和 130 公分差太多，可能年紀、喜歡的電影都不一樣。</p></div>
+  </details>
+</div>
+<h3>③ 生活版：美食 App 的「半顆星」</h3>
+<p>教學用假設例子。美食 App 上每家店的評分是客人打的分數平均起來的，但畫面上只顯示到半顆星，用四捨五入：平均 4.24 分顯示 4 顆星，平均 4.25 分顯示 4.5 顆星。所以 4.25 分就是斷點。多那半顆星，會不會讓客人變多？</p>
+<h4>直接比</h4>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>畫面顯示</th><th>週末晚上客滿的比例</th></tr></thead>
+    <tbody>
+      <tr><td>所有 4 顆星的店</td><td>30%</td></tr>
+      <tr><td>所有 4.5 顆星的店</td><td>70%</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>差了 40 個百分點，但 4.5 顆星的店本來就可能比較好吃、地點比較好，不能全算到星星頭上。</p>
+<h4>只比斷點兩邊</h4>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>真正的平均分數</th><th>畫面顯示</th><th>週末晚上客滿的比例</th></tr></thead>
+    <tbody>
+      <tr><td>4.22～4.24 分</td><td>4 顆星</td><td>40%</td></tr>
+      <tr><td>4.25～4.27 分</td><td>4.5 顆星</td><td>55%</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>4.23 分和 4.26 分的店，好吃程度幾乎一樣，差那 0.03 分，可能只是有一兩個客人手滑多按了一顆星。這兩群店最明顯的差別，就是畫面上那半顆星，所以 15 個百分點大致就是「半顆星」的效果。</p>
+<ul>
+  <li><strong>真的有人做過</strong>：Anderson 和 Magruder（2012）拿舊金山餐廳的 Yelp 評分做了一樣的事，多半顆星，晚上 7 點訂位客滿的機率高了約 19 個百分點。</li>
+</ul>
+<div class="quiz">
+  <div class="q"><b>動動腦 2</b><p>4.26 分的店週末客滿，比 4.24 分的店多很多。最主要是因為菜好吃很多，還是畫面上多出來的那半顆星？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>多出來的那半顆星。4.24 和 4.26 分的店，好吃程度幾乎一樣，差的只有畫面顯示。</p></div>
+  </details>
+</div>
+<h3>④ mita 都廢除了，為什麼 200 年後還看得到？</h3>
+<p>Dell 找到的答案像一場接力賽，一棒傳一棒：</p>
+<ol>
+  <li><strong>1573 年，線內不准有大地主。</strong>政府怕大地主跟 mita 搶工人，刻意不讓線內出現<strong>大莊園（hacienda）</strong>，也就是有佃農固定住在上面種田的大型農莊。1689 年的資料顯示，線內平均每區只有大約 1 個，比線外少了約 11 個。</li>
+  <li><strong>mita 廢除後，線內的土地一團亂。</strong>線外的大地主地權穩定。線內的共有土地在 1821 年被廢掉，農民卻沒拿到保障得了的地契，土地常被強佔，起義、盜匪不斷。</li>
+  <li><strong>誰會去爭取修路？</strong>大地主地權穩，修路能把自己的農產品運出去，也有人脈爭取經費。線內沒有這樣的人。</li>
+  <li><strong>路一直留到今天。</strong>線內的區域道路，每平方公里少了大約 30 公尺（線內平均才約 20 公尺）；有鋪面道路通得到的地區，線內 18%，線外 40%。線內的農家也比較少把農產品拿去市場賣。</li>
+</ol>
+<ul>
+  <li><strong>有一個沒跳</strong>：1940 年的受教年數線內比較低，但到了 2001 年，線兩邊已經沒有明顯差別。這也是 RDD 的一種用法：一個一個檢查哪些東西在線上跳、哪些沒跳，就能找出影響是透過什麼傳下來的。</li>
+  <li><strong>反直覺的地方</strong>：一般會覺得大地主代表土地不平等、對發展不好。但在秘魯，有大地主的地方今天反而比較好，因為線內的農民並不是「地權有保障的小農」。Dell 的解釋是：大地主雖然不是為了大家好，但至少擋住了國家的壓榨，也確保了道路這類公共建設。</li>
+  <li><strong>比喻：大樓門口的公車站。</strong>30 年前，A 棟的主委很會爭取，在門口設了公車站；B 棟沒人出面。主委早就換人了，公車站還在，A 棟住戶出門就是方便很多。</li>
+</ul>
+<div class="key">mita 決定了當年「誰擁有土地」，地主再決定「哪裡有路」；制度廢了，路還在，窮富差距就這樣留到今天。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 3</b><p>Dell 發現：2001 年線內、線外的受教年數差不多，在線上沒有跳。那教育是不是 mita 的影響留到今天的主要原因？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>不是。教育在線上沒有跳，代表今天的差距不是靠教育傳下來的。真正有跳的是大莊園和道路。</p></div>
+  </details>
+</div>
+</section>
+
+<!-- ============ 第二關 ============ -->
+<section class="stage" id="s2">
+<span class="stage-tag">第二關</span>
+<h2>核心觀念</h2>
+<h3>① 驅動變數和斷點</h3>
+<p><strong>驅動變數（running variable）</strong>：決定你站在門檻哪一邊的那個數字。它像一把尺，從小「跑」到大，跑過斷點的那一刻，處理就開啟了。有些書叫 forcing variable 或 assignment variable，都是同一個東西。</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>例子</th><th>驅動變數</th><th>斷點</th><th>處理</th></tr></thead>
+    <tbody>
+      <tr><td>美食 App</td><td>真正的平均分數</td><td>4.25 分</td><td>畫面顯示 4.5 顆星</td></tr>
+      <tr><td>雲霄飛車</td><td>身高</td><td>120 公分</td><td>可以坐</td></tr>
+      <tr><td>Dell 的 mita</td><td>離邊界多遠</td><td>0 公里</td><td>被抓去挖礦</td></tr>
+    </tbody>
+  </table>
+</div>
+<pre><code><span class="w2">驅</span><span class="w2">動</span><span class="w2">變</span><span class="w2">數</span> ≥ <span class="w2">斷</span><span class="w2">點</span>  →  <span class="w2">站</span><span class="w2">在</span><span class="w2">「</span><span class="w2">有</span><span class="w2">」</span><span class="w2">的</span><span class="w2">那</span><span class="w2">一</span><span class="w2">邊</span>
+<span class="w2">驅</span><span class="w2">動</span><span class="w2">變</span><span class="w2">數</span> &lt; <span class="w2">斷</span><span class="w2">點</span>  →  <span class="w2">站</span><span class="w2">在</span><span class="w2">「</span><span class="w2">沒</span><span class="w2">有</span><span class="w2">」</span><span class="w2">的</span><span class="w2">那</span><span class="w2">一</span><span class="w2">邊</span></code></pre>
+<p><strong>Dell 的地圖怎麼變成一把尺？</strong>邊界畫在地圖上，每個村子有經度、緯度兩個數字。最簡單的辦法：量每個村子到邊界最近的距離，線內的記正數、線外的記負數。例如線內 30 公里記 ＋30，線外 30 公里記 −30，邊界就是 0。所以 Stata 指令裡會看到 <code>c(0)</code>，意思就是「斷點在 0」。</p>
+<p><strong>RDD 的招牌圖</strong>：橫軸放驅動變數，縱軸放結果，斷點左右各看一邊。</p>
+<p>拿第一關的美食 App 來畫（教學用假設例子）：</p>
+<ul>
+  <li><strong>一個點</strong>是一群分數差不多的店。越右邊分數越高，越上面週末晚上越常客滿。</li>
+  <li><strong>中間的虛線</strong>是斷點 4.25 分：左邊的店顯示 4 顆星，右邊的店顯示 4.5 顆星。</li>
+  <li><strong>只要看虛線那裡</strong>：左邊最後一個點是 40%，一過線就變 55%，跳了 15 個百分點。</li>
+</ul>
+<figure class="cutline rd-fig">
+<p class="cap">週末晚上客滿的比例</p>
+<svg viewBox="0 0 480 324" role="img" aria-label="橫軸是真正的平均分數，直軸是週末晚上客滿的比例。4.25 分左邊的點從 25% 慢慢爬到 40%，右邊的點從 55% 慢慢爬到 70%，在 4.25 分往上跳了 15 個百分點。"><rect x="52" y="10" width="205.0" height="252" fill="#4E6E86" opacity=".07"/><rect x="257.0" y="10" width="205.0" height="252" fill="#C07A2C" opacity=".08"/><line x1="52" x2="462" y1="243.5" y2="243.5" stroke="#ddd6ca" stroke-dasharray="3 4"/><text class="ax" x="45" y="248.0" text-anchor="end">25%</text><line x1="52" x2="462" y1="188.0" y2="188.0" stroke="#ddd6ca" stroke-dasharray="3 4"/><text class="ax" x="45" y="192.5" text-anchor="end">40%</text><line x1="52" x2="462" y1="132.5" y2="132.5" stroke="#ddd6ca" stroke-dasharray="3 4"/><text class="ax" x="45" y="137.0" text-anchor="end">55%</text><line x1="52" x2="462" y1="77.0" y2="77.0" stroke="#ddd6ca" stroke-dasharray="3 4"/><text class="ax" x="45" y="81.5" text-anchor="end">70%</text><line x1="52" x2="462" y1="262" y2="262" stroke="#8a8378"/><text class="bd" x="154.5" y="32" text-anchor="middle" style="fill:#4E6E86">顯示 4 顆星</text><text class="bd" x="359.5" y="32" text-anchor="middle" style="fill:#9a5d1a">顯示 4.5 顆星</text><line x1="257.0" x2="257.0" y1="10" y2="262" stroke="#2d2a26" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="257.0" x2="257.0" y1="188.0" y2="139.5" stroke="#A8452F" stroke-width="3.5"/><path d="M251.0 141.5L257.0 132.5L263.0 141.5Z" fill="#A8452F"/><text class="bd" x="269.0" y="170.25" style="fill:#A8452F">跳了 15 個百分點</text><circle cx="76.6" cy="243.5" r="6" fill="#4E6E86"/><circle cx="117.6" cy="230.6" r="6" fill="#4E6E86"/><circle cx="158.6" cy="215.8" r="6" fill="#4E6E86"/><circle cx="199.6" cy="200.9" r="6" fill="#4E6E86"/><circle cx="240.6" cy="188.0" r="6" fill="#4E6E86"/><circle cx="265.2" cy="132.5" r="6" fill="#C07A2C"/><circle cx="306.2" cy="117.7" r="6" fill="#C07A2C"/><circle cx="347.2" cy="104.8" r="6" fill="#C07A2C"/><circle cx="388.2" cy="89.9" r="6" fill="#C07A2C"/><circle cx="429.2" cy="77.0" r="6" fill="#C07A2C"/><text class="ax" x="52" y="281" text-anchor="middle">4.0</text><text class="cut" x="257.0" y="281" text-anchor="middle">4.25</text><text class="ax" x="462.0" y="281" text-anchor="middle">4.5</text><text class="cut" x="257.0" y="299" text-anchor="middle">斷點</text><text class="ax" x="462" y="318" text-anchor="end">真正的平均分數 →</text></svg>
+</figure>
+<p>兩邊本來就都在往上爬：分數越高的店，本來就越多人去。RDD 不管這個坡度，只看在斷點上突然跳了多少。</p>
+<div class="key">驅動變數是決定你站在門檻哪一邊的數字；把它放在橫軸，看結果在斷點上跳了多少。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 4</b><p>遊樂園規定：身高 120 公分以上才能坐雲霄飛車。這個例子的驅動變數是什麼？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>身高。它決定你站在 120 公分的哪一邊；「有沒有坐」是處理，不是驅動變數。</p></div>
+  </details>
+</div>
+<h3>② sharp 和 fuzzy：門檻是「一定」還是「可以」？</h3>
+<ul>
+  <li><strong>清楚斷點（sharp RD）</strong>：一跨過斷點，每個人都接受處理；沒跨過的，一個都沒有。機率從 0% 直接跳到 100%。例如美食 App，4.25 分以上一定顯示 4.5 顆星。</li>
+  <li><strong>模糊斷點（fuzzy RD）</strong>：跨過斷點，接受處理的機率往上跳，但沒有跳到 100%。斷點只決定「可以」，不決定「一定」。</li>
+</ul>
+<p><strong>雲霄飛車</strong>（教學用假設例子）：身高 120 公分以上才能坐，可是夠高的小孩不是每個都敢坐。遊樂園想知道：坐了雲霄飛車，小孩回家會不會更吵著要再來？</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>身高</th><th>真的坐了雲霄飛車</th><th>回家吵著要再來</th></tr></thead>
+    <tbody>
+      <tr><td>118～119 公分</td><td>0%（不能坐）</td><td>30%</td></tr>
+      <tr><td>120～121 公分</td><td>60%</td><td>48%</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>「吵著要再來」跳了 18 個百分點，可是這個跳被稀釋了：120 公分那群只有 60% 真的坐，另外 40% 沒坐，對這個跳沒有貢獻。要還原「真的坐了」的效果，就把稀釋的部分除回來：</p>
+<pre><code>fuzzy RD <span class="w2">效</span><span class="w2">果</span> <span class="w2">＝</span> <span class="w2">結</span><span class="w2">果</span><span class="w2">跳</span><span class="w2">多</span><span class="w2">少</span> ÷ <span class="w2">處</span><span class="w2">理</span><span class="w2">比</span><span class="w2">例</span><span class="w2">跳</span><span class="w2">多</span><span class="w2">少</span>
+             <span class="w2">＝</span> 18 <span class="w2">個</span><span class="w2">百</span><span class="w2">分</span><span class="w2">點</span> ÷ 0.6
+             <span class="w2">＝</span> 30 <span class="w2">個</span><span class="w2">百</span><span class="w2">分</span><span class="w2">點</span></code></pre>
+<ul>
+  <li><strong>比喻：果汁兌水。</strong>一杯果汁兌了水，喝起來沒那麼甜。想知道原汁有多甜，就要把水的比例算回去。</li>
+</ul>
+<div class="widget">
+  <p class="widget-hint">🎮 切換兩種斷點，再拉滑桿改「有幾成真的坐了」，看最後算出來的效果會不會變。</p>
+<div class="rdd-sf" id="rdd-sf">
+<style>
+.rdd-sf{--ink:#2d2a26;--muted:#6f685d;--line:#ece7de;--surface:#ffffff;--soft:#f6f3ed;--sea:#4E6E86;--warn:#C07A2C;color:var(--ink);font-variant-numeric:tabular-nums}
+.rdd-sf .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.rdd-sf .seg button{font:inherit;font-size:14px;padding:6px 12px;border:0;background:var(--surface);color:var(--muted);cursor:pointer}
+.rdd-sf .seg button[aria-pressed="true"]{background:var(--sea);color:var(--surface)}
+.rdd-sf .seg button:focus-visible{outline:2px solid var(--warn);outline-offset:-2px}
+.rdd-sf .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:8px;font-size:15px}
+.rdd-sf .ctl label{color:var(--muted)}
+.rdd-sf input[type=range]{flex:1 1 200px;accent-color:var(--sea);margin:0}
+.rdd-sf .cv{font-size:18px;font-weight:600;color:var(--sea);min-width:3em}
+.rdd-sf .two{display:flex;flex-wrap:wrap;gap:8px 16px}
+.rdd-sf .two>div{flex:1 1 260px;min-width:0}
+.rdd-sf .cap{font-size:14px;font-weight:600;margin:0 0 2px}
+.rdd-sf svg{display:block;width:100%;height:auto}
+.rdd-sf svg text{font-family:inherit}
+.rdd-sf .tick{font-size:12px;fill:var(--muted)}
+.rdd-sf .lab{font-size:13px;font-weight:600}
+.rdd-sf .out{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:15px;line-height:1.8;margin-top:6px}
+.rdd-sf .big{font-size:18px;font-weight:600}
+.rdd-sf .fine{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+</style>
+<div class="seg" role="group" aria-label="選 sharp 或 fuzzy">
+  <button type="button" data-k="fuzzy" aria-pressed="true">fuzzy：夠高的可以坐，不一定坐</button>
+  <button type="button" data-k="sharp" aria-pressed="false">sharp：夠高的每個都坐</button>
+</div>
+<div class="ctl">
+  <label for="rdd-sf-r">滿 120 公分的小孩，有幾成真的坐了</label>
+  <input type="range" id="rdd-sf-r" min="20" max="100" step="10" value="60">
+  <span class="cv" id="rdd-sf-v"></span>
+</div>
+<div class="two">
+  <div><p class="cap">① 真的坐了雲霄飛車的比例</p><svg id="rdd-sf-a" viewBox="0 0 320 210" role="img"></svg></div>
+  <div><p class="cap">② 回家吵著要再來的比例</p><svg id="rdd-sf-b" viewBox="0 0 320 210" role="img"></svg></div>
+</div>
+<div class="out" id="rdd-sf-out" aria-live="polite"></div>
+<p class="fine">教學用假設例子：沒坐的小孩有 30% 會吵著要再來，坐了的多 30 個百分點。為了看得清楚，圖上只畫斷點的跳，沒有畫出坡度。</p>
+<script>
+(function(){
+  var root = document.getElementById('rdd-sf');
+  if (!root) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  function q(s){ return root.querySelector(s); }
+  function el(tag, attrs, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // 教學用假設例子：沒坐的 30% 吵著再來，坐了多 30 個百分點
+  var BASE = 30, EFF = 30, X0 = 44, X1 = 312, YB = 170, YT = 14, XC = (X0 + X1) / 2;
+  function sy(v){ return YB - (YB - YT) * v / 100; }
+  function panel(id, lo, hi, name){
+    var svg = q(id);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    [0, 50, 100].forEach(function(t){
+      svg.appendChild(el('line', { x1: X0, x2: X1, y1: sy(t), y2: sy(t), stroke: t ? '#ece7de' : '#8a8378', 'stroke-dasharray': t ? '3 3' : 'none' }));
+      svg.appendChild(el('text', { 'class': 'tick', x: X0 - 6, y: sy(t) + 4, 'text-anchor': 'end' }, t + '%'));
+    });
+    svg.appendChild(el('line', { x1: XC, x2: XC, y1: YT, y2: YB, stroke: '#2d2a26', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }));
+    svg.appendChild(el('line', { x1: X0, x2: XC, y1: sy(lo), y2: sy(lo), stroke: '#4E6E86', 'stroke-width': 4 }));
+    svg.appendChild(el('line', { x1: XC, x2: X1, y1: sy(hi), y2: sy(hi), stroke: '#C07A2C', 'stroke-width': 4 }));
+    svg.appendChild(el('line', { x1: XC + 10, x2: XC + 10, y1: sy(lo), y2: sy(hi) + 3, stroke: '#A8452F', 'stroke-width': 2 }));
+    svg.appendChild(el('text', { 'class': 'lab', x: X0 + 6, y: sy(lo) - 8, fill: '#4E6E86' }, lo + '%'));
+    svg.appendChild(el('text', { 'class': 'lab', x: X1 - 4, y: hi > 90 ? sy(hi) + 20 : sy(hi) - 8, 'text-anchor': 'end', fill: '#8f5716' }, hi + '%'));
+    svg.appendChild(el('text', { 'class': 'lab', x: XC + 16, y: (sy(lo) + sy(hi)) / 2 + (hi - lo < 14 ? 18 : 5), fill: '#A8452F' }, '跳 ' + (hi - lo)));
+    svg.appendChild(el('text', { 'class': 'tick', x: XC, y: YB + 17, 'text-anchor': 'middle' }, '120 公分'));
+    svg.appendChild(el('text', { 'class': 'tick', x: X1, y: YB + 34, 'text-anchor': 'end' }, '身高 →'));
+    svg.setAttribute('aria-label', name + '：120 公分以下 ' + lo + '%，以上 ' + hi + '%');
+  }
+  function render(p){
+    var y = BASE + EFF * p / 100, j = y - BASE, sharp = p === 100;
+    q('#rdd-sf-v').textContent = p + '%';
+    panel('#rdd-sf-a', 0, p, '真的坐了的比例');
+    panel('#rdd-sf-b', BASE, y, '吵著要再來的比例');
+    q('#rdd-sf-out').innerHTML =
+      '坐了的效果 ＝ ② 的跳 ÷ ① 的跳 ＝ ' + j + ' ÷ ' + (p / 100) + ' ＝ <span class="big">' + EFF + ' 個百分點</span><br>' +
+      (sharp
+        ? '<b>這是 sharp</b>：一過斷點，比例從 0% 直接跳到 100%。除以 1 等於沒除，② 跳多少就是效果。'
+        : '<b>這是 fuzzy</b>：過了斷點只有 ' + p + '% 真的坐，② 的跳被稀釋成 ' + j + ' 個百分點。除以 ' + (p / 100) + ' 還原回來，還是 ' + EFF + '。') +
+      '<br><span style="color:#6f685d">像果汁兌水：水加得越多越不甜，但只要知道兌了幾成水，就能算回原汁多甜。</span>';
+    root.querySelectorAll('.seg button').forEach(function(b){
+      b.setAttribute('aria-pressed', String((b.getAttribute('data-k') === 'sharp') === sharp));
+    });
+  }
+  var slider = q('#rdd-sf-r');
+  slider.addEventListener('input', function(){ render(Number(slider.value)); });
+  root.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){ slider.value = b.getAttribute('data-k') === 'sharp' ? 100 : 60; render(Number(slider.value)); });
+  });
+  render(60);
+})();
+</script>
+</div>
+</div>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mrow><msub><mi>τ</mi><mtext>sharp</mtext></msub><mo>=</mo><mrow><munder><mo movablelimits="false">lim</mo><mrow><mi>x</mi><mo>↓</mo><mi>c</mi></mrow></munder><mi>E</mi><mo stretchy="false">[</mo><mi>Y</mi><mo stretchy="false">|</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false">]</mo><mo>−</mo><munder><mo movablelimits="false">lim</mo><mrow><mi>x</mi><mo>↑</mo><mi>c</mi></mrow></munder><mi>E</mi><mo stretchy="false">[</mo><mi>Y</mi><mo stretchy="false">|</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false">]</mo></mrow></mrow></math>
+<math display="block"><mrow><msub><mi>τ</mi><mtext>fuzzy</mtext></msub><mo>=</mo><mfrac><mrow><munder><mo movablelimits="false">lim</mo><mrow><mi>x</mi><mo>↓</mo><mi>c</mi></mrow></munder><mi>E</mi><mo stretchy="false">[</mo><mi>Y</mi><mo stretchy="false">|</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false">]</mo><mo>−</mo><munder><mo movablelimits="false">lim</mo><mrow><mi>x</mi><mo>↑</mo><mi>c</mi></mrow></munder><mi>E</mi><mo stretchy="false">[</mo><mi>Y</mi><mo stretchy="false">|</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false">]</mo></mrow><mrow><munder><mo movablelimits="false">lim</mo><mrow><mi>x</mi><mo>↓</mo><mi>c</mi></mrow></munder><mi>E</mi><mo stretchy="false">[</mo><mi>D</mi><mo stretchy="false">|</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false">]</mo><mo>−</mo><munder><mo movablelimits="false">lim</mo><mrow><mi>x</mi><mo>↑</mo><mi>c</mi></mrow></munder><mi>E</mi><mo stretchy="false">[</mo><mi>D</mi><mo stretchy="false">|</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false">]</mo></mrow></mfrac></mrow></math></div>
+<ul class="f-legend">
+  <li><i>Y</i>＝結果（吵著要再來）、<i>D</i>＝有沒有接受處理（真的坐了＝1）、<i>X</i>＝驅動變數（身高）、<i>c</i>＝斷點（120 公分）。</li>
+  <li><i>E</i>[<i>Y</i> | <i>X</i> = <i>x</i>]：身高剛好是 <i>x</i> 的小孩，平均的結果。</li>
+  <li>lim 下面的 <i>x</i>↓<i>c</i> 是從右邊（比較高的那邊）一路靠近斷點，<i>x</i>↑<i>c</i> 是從左邊靠近。</li>
+  <li>分子是結果在斷點的跳，分母是處理比例在斷點的跳。sharp 的分母是 1，所以只剩分子。</li>
+</ul>
+<p><strong>這個算法很眼熟：它就是 IV。</strong>連回<a href="iv.html">〈工具變數 IV〉那一頁</a>：IV ＝ 簡化式 ÷ 第一階段。</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>IV 的說法</th><th>雲霄飛車</th></tr></thead>
+    <tbody>
+      <tr><td>工具</td><td>有沒有超過 120 公分</td></tr>
+      <tr><td>第一階段</td><td>真的坐的比例跳了 60%</td></tr>
+      <tr><td>簡化式</td><td>吵著要再來跳了 18 個百分點</td></tr>
+      <tr><td>IV 估計值</td><td>18 ÷ 0.6 ＝ 30 個百分點</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>所以 fuzzy RD 常被說是「斷點上的 IV」。跟 IV 的 LATE（局部平均處理效果，Local Average Treatment Effect）一樣，算出來的效果只代表「夠高就會去坐」的那群小孩，不包含怎樣都不敢坐的。</p>
+<div class="key">sharp 是「跨過就一定有」，fuzzy 是「跨過才可以有」；fuzzy 要把結果的跳，除以處理比例的跳。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 5</b><p>假設滿 65 歲可以辦敬老卡、搭公車打折，但要自己去申請，有些長輩懶得辦。用「65 歲」當斷點，看敬老卡對出門次數的影響，這是 sharp 還是 fuzzy？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>fuzzy。滿 65 歲只是「可以」辦，有些長輩沒去辦，處理的比例沒有跳到 100%。</p></div>
+  </details>
+</div>
+<h3>③ RDD 要成立的兩個條件</h3>
+<p><strong>條件 1：斷點上只能有「處理」在跳。</strong>這叫<strong>連續性假設（continuity assumption）</strong>：除了處理以外，其他會影響結果的條件，在斷點兩邊都要平滑地過去，不能剛好也在斷點上跳一下。</p>
+<ul>
+  <li><strong>破功版</strong>（教學用假設例子）：假設美食 App 另外規定「4.25 分以上的店放進首頁推薦」。那客滿比例的跳，到底是半顆星的功勞，還是首頁推薦的功勞？混在一起，分不出來。</li>
+  <li><strong>Dell 怎麼處理</strong>：mita 的邊界很長，大部分沿著安地斯山的陡峭山崖走。那裡線的一邊是高山、一邊是低地，海拔和住的族群在線上就直接跳了。所以 Dell 只用橫跨山脈的那一段：兩邊的海拔、族群都沒有明顯差別，1573 年 mita 開始前的稅率、人口資料，兩邊也差不多。</li>
+</ul>
+<p><strong>條件 2：不能有人故意擠過門檻。</strong>有人能精準控制自己的驅動變數，故意跑到斷點想要的那一邊，叫<strong>操弄（manipulation）</strong>。RDD 靠的是「剛好在線上或線下是運氣」，如果是故意擠過去的，剛好過線的人就跟沒過線的人不一樣了。</p>
+<ul>
+  <li><strong>外送滿 300 元免運</strong>（教學用假設例子）：很多人點到 290 元，會再加一杯飲料湊到 300。</li>
+</ul>
+<ul>
+  <li><strong>一根長條</strong>是一段金額的訂單，越高代表訂單越多。</li>
+  <li><strong>中間的虛線</strong>是斷點 300 元：左邊要付運費，右邊免運。</li>
+  <li><strong>只要看虛線兩邊</strong>：正常應該差不多高，這裡卻是左邊突然變矮、右邊突然變高。</li>
+</ul>
+<figure class="cutline rd-fig">
+<p class="cap">訂單數</p>
+<svg viewBox="0 0 480 326" role="img" aria-label="橫軸是訂單金額，直軸是訂單數。290 到 299 元的訂單特別少，300 到 309 元的特別多，因為很多人加點飲料湊到 300 元免運。"><rect x="30" y="10" width="216" height="252" fill="#4E6E86" opacity=".07"/><rect x="246" y="10" width="216" height="252" fill="#C07A2C" opacity=".08"/><text class="bd" x="138.0" y="32" text-anchor="middle" style="fill:#4E6E86">要付運費</text><text class="bd" x="354.0" y="32" text-anchor="middle" style="fill:#9a5d1a">免運</text><rect x="35" y="186" width="62" height="76" rx="3" fill="#4E6E86"/><text class="ax" x="66.0" y="281" text-anchor="middle">270～279</text><rect x="107" y="186" width="62" height="76" rx="3" fill="#4E6E86"/><text class="ax" x="138.0" y="281" text-anchor="middle">280～289</text><rect x="179" y="224" width="62" height="38" rx="3" fill="#4E6E86"/><text class="ax" x="210.0" y="281" text-anchor="middle">290～299</text><rect x="251" y="72" width="62" height="190" rx="3" fill="#C07A2C"/><text class="ax" x="282.0" y="281" text-anchor="middle">300～309</text><rect x="323" y="148" width="62" height="114" rx="3" fill="#C07A2C"/><text class="ax" x="354.0" y="281" text-anchor="middle">310～319</text><rect x="395" y="186" width="62" height="76" rx="3" fill="#C07A2C"/><text class="ax" x="426.0" y="281" text-anchor="middle">320～329</text><line x1="30" x2="462" y1="262" y2="262" stroke="#8a8378"/><line x1="246" x2="246" y1="10" y2="262" stroke="#2d2a26" stroke-width="1.5" stroke-dasharray="5 4"/><text class="bd" x="210.0" y="215" text-anchor="middle" style="fill:#A8452F">特別少</text><text class="bd" x="322" y="90" style="fill:#A8452F">特別多</text><path d="M210.0 196C210.0 144 212 124 238 122" fill="none" stroke="#A8452F" stroke-width="3"/><path d="M236 115L248 122L236 129Z" fill="#A8452F"/><text class="bd" x="200" y="120" text-anchor="end" style="fill:#A8452F">加點飲料湊過去</text><text class="cut" x="246" y="301" text-anchor="middle">斷點 300 元</text><text class="ax" x="462" y="320" text-anchor="end">訂單金額（元）→</text></svg>
+</figure>
+<p>290～299 元的訂單特別少，300～310 元一大堆。這些剛好過 300 的人很在意運費、會精打細算，跟 295 元就結帳的人本來就不同，拿他們來比就不公平了。怎麼抓？看人數在斷點上有沒有突然變多，這就是第三關第 ② 步的密度檢定。</p>
+<ul>
+  <li><strong>Dell 的線呢？</strong>線是官員畫的，村子搬不走，沒辦法自己選邊站。但人可以逃。Dell 也承認，mita 實施期間可能有很多人逃出線內；如果逃走的是比較有能力的人，就會混進她的估計。資料不夠，她沒辦法完全排除。</li>
+</ul>
+<div class="key">斷點上只能有「處理」一個東西在跳，而且大家不能自己挑要站在哪一邊。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 6</b><p>百貨週年慶「滿 3,000 送 300」，結果 3,000～3,050 元的發票特別多，2,950～2,999 元的特別少。這最可能代表什麼？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>有人故意湊到門檻（操弄）。這時候剛過線的人跟沒過線的人不一樣，RDD 就不能直接比。</p></div>
+  </details>
+</div>
+<h3>④ 要比多靠近門檻的人：頻寬</h3>
+<p><strong>頻寬（bandwidth，常寫成 h）</strong>：斷點左右各拿多寬的範圍來比。例如美食 App 頻寬 0.05，就是只用 4.20～4.30 分的店。Dell 把樣本限制在離邊界 100、75、50 公里以內，就是在換頻寬。</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>頻寬</th><th>兩邊像不像</th><th>人多不多</th><th>主要的問題</th></tr></thead>
+    <tbody>
+      <tr><td>很窄</td><td>很像 ✅</td><td>很少 ❌</td><td>不穩</td></tr>
+      <tr><td>很寬</td><td>差很多 ❌</td><td>很多 ✅</td><td>會歪</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li><strong>比喻：找雙胞胎 vs 找兄弟姊妹。</strong>想比兩種教養方式，找同卵雙胞胎最公平，但找不到幾對；放寬到兄弟姊妹，人數多很多，可是年紀、個性沒那麼像。</li>
+  <li><strong>頻寬怎麼選</strong>：不要自己挑，不然很容易挑一個「剛好顯著」的。Stata 的 <code>rdrobust</code> 會用資料自動算一個最適頻寬，再換成一半、兩倍看結果穩不穩。</li>
+</ul>
+<p><strong>頻寬裡面，不是比平均，是兩邊各畫一條直線。</strong>4.22～4.24 和 4.25～4.27 分的店，平均本來就差了 0.03 分，而分數越高的店本來就越多人去。直接比平均，會把這段坡度也算進去。所以 RDD 的做法是：看兩條線在 4.25 這一點差多少。</p>
+<pre><code><span class="w2">左</span><span class="w2">邊</span><span class="w2">的</span><span class="w2">線</span><span class="w2">（</span><span class="w2">只</span><span class="w2">用</span> 4.20<span class="w2">～</span>4.24 <span class="w2">的</span><span class="w2">店</span><span class="w2">）</span><span class="w2">：</span><span class="w2">在</span> 4.25 <span class="w2">的</span><span class="w2">高</span><span class="w2">度</span> ≈ 41%
+<span class="w2">右</span><span class="w2">邊</span><span class="w2">的</span><span class="w2">線</span><span class="w2">（</span><span class="w2">只</span><span class="w2">用</span> 4.25<span class="w2">～</span>4.30 <span class="w2">的</span><span class="w2">店</span><span class="w2">）</span><span class="w2">：</span><span class="w2">在</span> 4.25 <span class="w2">的</span><span class="w2">高</span><span class="w2">度</span> ≈ 54%
+<span class="w2">效</span><span class="w2">果</span> <span class="w2">＝</span> 54% − 41% <span class="w2">＝</span> 13 <span class="w2">個</span><span class="w2">百</span><span class="w2">分</span><span class="w2">點</span><span class="w2">（</span><span class="w2">比</span><span class="w2">直</span><span class="w2">接</span><span class="w2">比</span><span class="w2">平</span><span class="w2">均</span><span class="w2">的</span> 15 <span class="w2">小</span><span class="w2">一</span><span class="w2">點</span><span class="w2">，</span><span class="w2">因</span><span class="w2">為</span><span class="w2">扣</span><span class="w2">掉</span><span class="w2">了</span><span class="w2">坡</span><span class="w2">度</span><span class="w2">）</span></code></pre>
+<p>這叫<strong>局部線性迴歸（local linear regression）</strong>：「局部」是只用頻寬裡面的資料，「線性」是每邊畫一條直線。</p>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><mi>α</mi><mo>+</mo><mi>τ</mi><msub><mi>Z</mi><mi>i</mi></msub><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub><mo stretchy="false">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>−</mo><mi>c</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>β</mi><mn>2</mn></msub><msub><mi>Z</mi><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>−</mo><mi>c</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub><mo>,</mo><mspace width="1em"></mspace><mo stretchy="false">|</mo><msub><mi>X</mi><mi>i</mi></msub><mo>−</mo><mi>c</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mi>h</mi></mrow></math>
+<math display="block"><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mo stretchy="false">|</mo><msub><mi>X</mi><mi>i</mi></msub><mo>−</mo><mi>c</mi><mo stretchy="false">|</mo></mrow><mi>h</mi></mfrac></mrow></math></div>
+<ul class="f-legend">
+  <li><i>Z</i><sub><i>i</i></sub>：有沒有超過斷點（超過＝1）。<i>X</i><sub><i>i</i></sub> − <i>c</i>：離斷點多遠。</li>
+  <li><i>α</i>：左邊的線在斷點的高度。<i>τ</i>：兩條線在斷點差多少，就是我們要的跳。</li>
+  <li><i>β</i><sub>1</sub>：左邊那條線的斜率；<i>β</i><sub>1</sub> ＋ <i>β</i><sub>2</sub>：右邊那條線的斜率。</li>
+  <li><i>w</i><sub><i>i</i></sub>：權重。離斷點越近算得越重，到頻寬邊邊剛好變成 0（三角形權重，<code>rdrobust</code> 的預設）。</li>
+</ul>
+<p><strong>為什麼不用彎彎的曲線套全部資料？</strong>以前很常用高次多項式（3 次、4 次方的曲線）套全部資料，Dell（2010）也用三次式。後來 Gelman 和 Imbens（2019）提醒：高次曲線在斷點附近容易亂甩，結果會被離斷點很遠的點牽著走。現在主流改用局部線性，也就是 <code>rdrobust</code> 的預設做法。</p>
+<div class="key">頻寬太窄不穩、太寬會歪；頻寬裡面兩邊各畫一條直線，看兩條線在斷點差多少。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 7</b><p>想看美食 App 半顆星的效果，只用 4.24 和 4.26 分的店，頻寬很窄，結果只找到 6 家店。最可能的問題是什麼？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>店太少，估計不穩。4.24 和 4.26 分的店其實很像，比起來很公平；可是只有 6 家，一兩家店的特殊狀況（例如剛好開在夜市旁邊）就能把結果帶走。「兩邊差太多、不公平」是頻寬太寬才會有的問題。</p></div>
+  </details>
+</div>
+<h3>⑤ 估出來的效果，只代表斷點上的人</h3>
+<p>RDD 估到的，是剛好在斷點上的效果。美食 App 的 13 個百分點，是「4.25 分左右的店」多半顆星的效果，不能直接說一家 3 分的店多半顆星，客人也會多 13 個百分點。</p>
+<p><strong>外部效度（external validity）</strong>：一個研究的結果，能不能推到研究以外的人、地方、時間。RDD 的外部效度通常比較弱，因為它只看斷點附近，跟 IV 的 LATE 一樣，都是「局部」的效果。</p>
+<ul>
+  <li><strong>Dell 也擔心這點。</strong>她另外拿離邊界 25～100 公里的村子，還有秘魯境內整條邊界附近的村子來算，結果的大小差不多，所以認為這個結果大致也能說明 mita 整體的影響。</li>
+</ul>
+<div class="key">RDD 算的是「斷點上那群人」的效果，要推到離斷點很遠的人，要另外拿證據。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 8</b><p>雲霄飛車的研究發現：剛好 120 公分的小孩，坐了以後吵著要再來的機率高 30 個百分點。能不能直接說，150 公分的國中生坐了，也一樣高 30 個百分點？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>不能。120 公分的小孩第一次坐可能又怕又興奮，150 公分的國中生可能早就坐膩了。RDD 只算得出斷點上的效果。</p></div>
+  </details>
+</div>
+</section>
+
+<!-- ============ 第三關 ============ -->
+<section class="stage" id="s3">
+<span class="stage-tag">第三關</span>
+<h2>五個步驟：植保無人機補助</h2>
+<div class="aside">
+<strong>資料（教學用假設例子）</strong>
+<p>某縣政府推一個補助：耕作面積 2 公頃以上的稻農，買噴農藥的無人機，政府出一半。縣政府想知道：買了無人機，每公頃淨收入會不會變多？資料是用電腦模擬的 1,000 戶稻農，所以我們知道真正的效果（第 ④ 步揭曉）。</p>
+<ul>
+  <li>驅動變數：耕作面積；斷點：2 公頃。</li>
+  <li>「有沒有資格拿補助」完全看面積；「有沒有真的買」就不一定，有資格的不一定買，沒資格的也有人自己掏錢買。所以這是 <strong>fuzzy</strong>。</li>
+  <li>面積用「補助公告前一年」登記的，防止農民臨時租一小塊地湊到 2 公頃。</li>
+</ul>
+</div>
+<p>五個步驟：① 先畫圖 → ② 密度檢定 → ③ 兩邊像不像 → ④ 估計 → ⑤ 穩健性。</p>
+<h3>① 先畫圖</h3>
+<p>圖是 RDD 的靈魂。眼睛看不到跳，算出來的數字再漂亮，也很難讓人相信。</p>
+<p><strong>怎麼畫</strong>：把耕作面積切成一格一格，每格算平均收入，畫成一個點；斷點左右各畫一條線。</p>
+<figure class="shot">
+  <img src="images/rdd_plot_inc.png" alt="rdplot 畫的每公頃淨收入：線在 2 公頃的地方從約 6.2 萬元跳到約 7.2 萬元。" width="1259" height="916" decoding="sync">
+  <figcaption>Stata 的 <code>rdplot</code> 畫的。橫軸是耕作面積減 2，0 就是 2 公頃；直軸是每公頃淨收入，單位萬元。</figcaption>
+</figure>
+<h4>看圖看三件事</h4>
+<ol>
+  <li><strong>斷點上有沒有跳？</strong>有，往上跳了約 1 萬元。</li>
+  <li><strong>別的地方有沒有怪怪的跳？</strong>沒有，兩邊的點都順順地往上爬。</li>
+  <li><strong>兩邊為什麼都往上斜？</strong>田越大，每公頃賺越多（買肥料、請工比較划算），這是本來就有的坡度，不是補助的功勞。RDD 只看斷點上的跳。</li>
+</ol>
+<p>這 1 萬是「有資格補助」的效果，還不是「買了無人機」的效果。有資格的農戶只有 6 成多真的買了，效果被稀釋了，第 ④ 步會像雲霄飛車那樣除回去。</p>
+<div class="key">先畫圖，用眼睛看斷點上有沒有跳、別的地方有沒有亂跳。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 9</b><p>畫完圖發現，除了 2 公頃，在 1.5 公頃也有一個很明顯的跳。最可能代表什麼？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>1.5 公頃可能也有別的政策（例如別的補助用 1.5 公頃當門檻），要去查清楚。不然 2 公頃的跳，也可能混到別的東西。</p></div>
+  </details>
+</div>
+<h3>② 密度檢定：有沒有人擠在斷點旁邊</h3>
+<p><strong>密度檢定（density test，也叫操弄檢定 manipulation test）</strong>：檢查驅動變數的人數分布，在斷點左右有沒有突然斷掉，用來抓第二關講的操弄。McCrary（2008）提出，Stata 現在常用 <code>rddensity</code>。</p>
+<ul>
+  <li>我們的資料：1.9～2.0 公頃有 62 戶，2.0～2.1 公頃有 70 戶，順順地接過去，沒有斷掉。</li>
+  <li><strong>怎麼讀</strong>：看 p 值就好。p 大於 0.05，看不出有人湊，過關 ✅；p 小於 0.05，人數在斷點上斷掉了，亮紅燈 🚨。</li>
+  <li><strong>為什麼操弄這麼嚴重</strong>：會去租地湊面積的，通常是最想要補助、最積極的農民，他們本來就可能比較會賺錢。這些人全擠到斷點右邊，算出來的跳就會偏大，不全是補助的功勞。</li>
+</ul>
+<div class="widget">
+  <p class="widget-hint">🎮 拉滑桿讓越來越多農戶去湊面積，看人數分布和燈號什麼時候變紅。</p>
+<div class="rdd-mn" id="rdd-mn">
+<style>
+.rdd-mn{--ink:#2d2a26;--muted:#6f685d;--line:#ece7de;--soft:#f6f3ed;--sea:#4E6E86;color:var(--ink);font-variant-numeric:tabular-nums}
+.rdd-mn .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:6px;font-size:15px}
+.rdd-mn .ctl label{color:var(--muted)}
+.rdd-mn input[type=range]{flex:1 1 200px;accent-color:var(--sea);margin:0}
+.rdd-mn .cv{font-size:18px;font-weight:600;color:var(--sea);min-width:3em}
+.rdd-mn .light{display:inline-block;border-radius:999px;padding:4px 14px;font-size:15px;font-weight:600;color:#ffffff;margin-bottom:4px}
+.rdd-mn svg{display:block;width:100%;height:auto}
+.rdd-mn svg text{font-family:inherit}
+.rdd-mn .tick{font-size:12px;fill:var(--muted)}
+.rdd-mn .lab{font-size:13px;font-weight:600}
+.rdd-mn .out{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:15px;line-height:1.8;margin-top:6px}
+.rdd-mn .fine{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+@media (max-width:560px){.rdd-mn .tick,.rdd-mn .lab{font-size:20px}}
+</style>
+<div class="ctl">
+  <label for="rdd-mn-r">1.8～2.0 公頃的農戶，有幾成去租地湊到 2 公頃</label>
+  <input type="range" id="rdd-mn-r" min="0" max="80" step="10" value="0">
+  <span class="cv" id="rdd-mn-v"></span>
+</div>
+<span class="light" id="rdd-mn-light"></span>
+<svg id="rdd-mn-svg" viewBox="0 0 640 290" role="img" aria-label="每 0.1 公頃一格的農戶數"></svg>
+<div class="out" id="rdd-mn-out" aria-live="polite"></div>
+<p class="fine">教學用假設例子（第三關的 1,000 戶農家）。假設最會賺錢的農戶最先去湊，租完地的面積落在 2.00～2.05 公頃。p 值是用 rddensity 的方法事先算好的；0 成就是第四關 Stata 跑出來的 0.957。</p>
+<script>
+(function(){
+  var root = document.getElementById('rdd-mn');
+  if (!root) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  function q(s){ return root.querySelector(s); }
+  function el(tag, attrs, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // 1.0～1.8 公頃、2.1～3.0 公頃的戶數不受影響；S 每一列：[幾戶去湊, 密度檢定 p 值, 去年收入的跳, 1.8～1.9 戶數, 1.9～2.0 戶數, 2.0～2.1 戶數]
+  var L = [27, 34, 69, 73, 65, 71, 80, 77], T = [76, 68, 42, 44, 32, 23, 9, 9, 2];
+  var S = [[0, 0.957, 0.0, 67, 62, 70], [13, 0.507, 0.66, 61, 55, 83], [26, 0.06, 1.04, 55, 48, 96], [39, 0.005, 1.31, 46, 44, 109], [52, 0.0001, 1.51, 39, 38, 122], [64, 0.0001, 1.68, 35, 30, 134], [77, 0.0001, 1.86, 30, 22, 147], [90, 0.0001, 1.93, 23, 16, 160], [103, 0.0001, 1.86, 13, 13, 173]];
+  var X0 = 50, X1 = 620, YB = 236, YT = 14, MAX = 190;
+  function sy(v){ return YB - (YB - YT) * v / MAX; }
+  function f2(v){ return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2); }
+  function render(p){
+    var s = S[p / 10], H = L.concat([s[3], s[4], s[5]], T), svg = q('#rdd-mn-svg'), W = (X1 - X0) / 20;
+    q('#rdd-mn-v').textContent = p === 0 ? '0 成' : (p / 10) + ' 成';
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    [50, 100, 150].forEach(function(t){
+      svg.appendChild(el('line', { x1: X0, x2: X1, y1: sy(t), y2: sy(t), stroke: '#ece7de', 'stroke-dasharray': '3 3' }));
+      svg.appendChild(el('text', { 'class': 'tick', x: X0 - 8, y: sy(t) + 4, 'text-anchor': 'end' }, t));
+    });
+    H.forEach(function(n, i){
+      var r = el('rect', { x: X0 + i * W + 1, y: sy(n), width: W - 2, height: YB - sy(n), rx: 2, fill: i < 10 ? '#4E6E86' : '#C07A2C' });
+      r.appendChild(el('title', {}, (1 + i / 10).toFixed(1) + '～' + (1.1 + i / 10).toFixed(1) + ' 公頃：' + n + ' 戶'));
+      svg.appendChild(r);
+    });
+    svg.appendChild(el('line', { x1: X0, x2: X1, y1: YB, y2: YB, stroke: '#8a8378' }));
+    var c = X0 + 10 * W;
+    svg.appendChild(el('line', { x1: c, x2: c, y1: YT, y2: YB, stroke: '#2d2a26', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }));
+    svg.appendChild(el('text', { 'class': 'lab', x: c - 6, y: sy(s[4]) - 8, 'text-anchor': 'end', fill: '#4E6E86' }, s[4] + ' 戶'));
+    svg.appendChild(el('text', { 'class': 'lab', x: c + 6, y: sy(s[5]) - 8, fill: '#8f5716' }, s[5] + ' 戶'));
+    [0, 5, 10, 15, 20].forEach(function(k){
+      svg.appendChild(el('text', { 'class': 'tick', x: X0 + k * W, y: YB + 20, 'text-anchor': 'middle' }, 1 + k / 10));
+    });
+    svg.appendChild(el('text', { 'class': 'tick', x: X1, y: YB + 44, 'text-anchor': 'end' }, '耕作面積（公頃）→'));
+    svg.appendChild(el('text', { 'class': 'tick', x: X0 + 4, y: YT + 10 }, '戶數'));
+
+    var bad = s[1] < 0.05, light = q('#rdd-mn-light'), pt = s[1] < 0.001 ? '小於 0.001' : '＝ ' + s[1].toFixed(3);
+    light.textContent = (bad ? '🚨 亮紅燈' : '✅ 過關') + '：密度檢定 p ' + pt;
+    light.style.background = bad ? '#A8452F' : '#4F7A61';
+    var msg;
+    if (p === 0) msg = '沒有人湊面積。斷點左右的戶數順順地接過去，去年收入也沒有跳，兩邊的農戶本來就很像。';
+    else if (!bad) msg = '有 ' + s[0] + ' 戶偷偷去湊了，可是人還不多，檢定抓不出來。所以「過關」只代表<b>看不出來</b>，不代表一定沒有；要搭配第 ③ 步一起看。';
+    else msg = '左邊被掏空、右邊突然暴增，有 ' + s[0] + ' 戶去湊面積。剛過 2 公頃的，多半是特別會賺錢的農戶，拿他們跟左邊比就不公平了。';
+    q('#rdd-mn-out').innerHTML = msg + '<br>第 ③ 步的檢查：<b>去年收入</b>在 2 公頃跳了 <b style="color:' + (p === 0 ? '#4F7A61' : '#A8452F') + '">' + f2(s[2]) + ' 萬</b>' + (p === 0 ? '，幾乎是 0。' : '。去年還沒有補助，本來應該是 0，現在兩邊的農戶已經不一樣了。');
+    svg.setAttribute('aria-label', p + '% 的農戶湊面積：1.9 到 2.0 公頃 ' + s[4] + ' 戶，2.0 到 2.1 公頃 ' + s[5] + ' 戶');
+  }
+  var slider = q('#rdd-mn-r');
+  slider.addEventListener('input', function(){ render(Number(slider.value)); });
+  render(0);
+})();
+</script>
+</div>
+</div>
+<div class="key">斷點兩邊的人數要順順地接過去；右邊突然多一堆人、左邊被掏空，就是有人在湊門檻。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 10</b><p>密度檢定發現：斷點右邊的農戶數突然多了一倍。這時候 RDD 算出來的效果可以直接相信嗎？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>要小心，可能有人湊面積。擠過來的農戶跟左邊的本來就不一樣，直接比不公平。</p></div>
+  </details>
+</div>
+<h3>③ 兩邊像不像：其他條件在斷點上不該跳</h3>
+<p><strong>共變數平衡（covariate balance）</strong>：共變數是除了處理和結果以外，其他描述這戶農家的變數，例如年齡、去年的收入。檢查它們在斷點左右有沒有跳，就是在檢查第二關的「連續性」。</p>
+<p>做法很簡單：用同一招 RDD，把結果換成共變數再跑一次，看有沒有跳。</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>共變數</th><th>斷點左邊</th><th>斷點右邊</th><th>跳多少</th></tr></thead>
+    <tbody>
+      <tr><td>去年每公頃淨收入（補助前，萬元）</td><td>5.67</td><td>5.67</td><td>0.00</td></tr>
+      <tr><td>農民年齡（歲）</td><td>61.5</td><td>61.4</td><td>−0.05</td></tr>
+      <tr><td>有加入產銷班的比例</td><td>36%</td><td>35%</td><td>−1 個百分點</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>（頻寬 0.5 公頃，兩邊各畫一條線，看線在 2 公頃的高度）</p>
+<ul>
+  <li>三個都幾乎沒跳 ✅ 斷點兩邊的農家很像。</li>
+  <li><strong>最有力的是「去年的收入」。</strong>那時補助根本還沒開始，不可能影響去年的收入。如果它也在 2 公頃跳一截，就代表斷點兩邊的農家本來就不一樣。</li>
+  <li><strong>Dell 也做了一樣的事</strong>：她檢查了線兩邊的海拔，還有 mita 開始前的稅率、人口，都沒有明顯差別，只有坡度有一點小差別。</li>
+</ul>
+<div class="key">把結果換成「不該被處理影響的東西」再跑一次 RDD，應該不會跳；跳了，就代表斷點兩邊本來就不一樣。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 11</b><p>如果發現「去年的收入」在 2 公頃也跳了一大截，那時補助根本還沒開始。最可能代表什麼？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>斷點兩邊的農家本來就不一樣，RDD 有問題。這個跳不能算是補助的功勞。</p></div>
+  </details>
+</div>
+<h3>④ 估計：補助讓收入多了多少</h3>
+<p>分兩段算，跟雲霄飛車一樣。頻寬 0.5 公頃，兩邊各畫一條線，看線在 2 公頃的高度。</p>
+<pre><code><span class="w2">第</span><span class="w2">一</span><span class="w2">段</span><span class="w2">：</span><span class="w2">有</span><span class="w2">資</span><span class="w2">格</span><span class="w2">補</span><span class="w2">助</span><span class="w2">，</span><span class="w2">收</span><span class="w2">入</span><span class="w2">跳</span><span class="w2">多</span><span class="w2">少</span><span class="w2">？</span>
+  <span class="w2">左</span><span class="w2">邊</span><span class="w2">的</span><span class="w2">線</span><span class="w2">在</span> 2 <span class="w2">公</span><span class="w2">頃</span><span class="w2">：</span>6.08 <span class="w2">萬</span>
+  <span class="w2">右</span><span class="w2">邊</span><span class="w2">的</span><span class="w2">線</span><span class="w2">在</span> 2 <span class="w2">公</span><span class="w2">頃</span><span class="w2">：</span>7.23 <span class="w2">萬</span>
+  <span class="w2">有</span><span class="w2">資</span><span class="w2">格</span><span class="w2">的</span><span class="w2">效</span><span class="w2">果</span> ≈ 1.15 <span class="w2">萬</span>
+
+<span class="w2">第</span><span class="w2">二</span><span class="w2">段</span><span class="w2">：</span><span class="w2">有</span><span class="w2">資</span><span class="w2">格</span><span class="w2">補</span><span class="w2">助</span><span class="w2">，</span><span class="w2">買</span><span class="w2">無</span><span class="w2">人</span><span class="w2">機</span><span class="w2">的</span><span class="w2">比</span><span class="w2">例</span><span class="w2">跳</span><span class="w2">多</span><span class="w2">少</span><span class="w2">？</span>
+  <span class="w2">左</span><span class="w2">邊</span><span class="w2">：</span> 5.6%<span class="w2">（</span><span class="w2">沒</span><span class="w2">補</span><span class="w2">助</span><span class="w2">也</span><span class="w2">自</span><span class="w2">己</span><span class="w2">買</span><span class="w2">的</span><span class="w2">）</span>
+  <span class="w2">右</span><span class="w2">邊</span><span class="w2">：</span>64.1%
+  <span class="w2">跳</span><span class="w2">了</span> 58.5 <span class="w2">個</span><span class="w2">百</span><span class="w2">分</span><span class="w2">點</span>
+
+<span class="w2">合</span><span class="w2">起</span><span class="w2">來</span><span class="w2">（</span>fuzzy<span class="w2">）</span><span class="w2">：</span><span class="w2">真</span><span class="w2">的</span><span class="w2">買</span><span class="w2">了</span><span class="w2">無</span><span class="w2">人</span><span class="w2">機</span><span class="w2">，</span><span class="w2">收</span><span class="w2">入</span><span class="w2">多</span><span class="w2">多</span><span class="w2">少</span><span class="w2">？</span>
+  1.15 ÷ 0.585 ≈ 1.97 <span class="w2">萬</span><span class="w2">元</span><span class="w2">／</span><span class="w2">公</span><span class="w2">頃</span></code></pre>
+<p>一樣是 IV 的算法：「超過 2 公頃」是工具，第二段是第一階段，第一段是簡化式。</p>
+<p><strong>揭曉：設定的真效果是每公頃 2.0 萬元。</strong></p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>算法</th><th>買了無人機的效果</th></tr></thead>
+    <tbody>
+      <tr><td>直接比：有買 vs 沒買（8.33 萬 vs 5.46 萬）</td><td>2.88 萬 ❌ 高估</td></tr>
+      <tr><td>RDD fuzzy</td><td>1.97 萬 ✅</td></tr>
+      <tr><td>真效果</td><td style="white-space:nowrap">2.00 萬</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><strong>直接比為什麼高估？</strong>買無人機的多半是 2 公頃以上的農戶，田大本來每公頃就賺比較多（圖上那個坡），全算成無人機的功勞就灌水了。RDD 只比 2 公頃上下、差不多大的田，坡度的影響就扣掉了。</p>
+<div class="aside">
+<p>只有教學用的假設資料才知道真答案是 2.0 萬。真實研究不知道真答案，只能拿估計值（加上信賴區間）當最好的猜測。</p>
+</div>
+<div class="key">先算「有資格」讓結果跳多少，再除以「有資格」讓處理比例跳多少，就是處理本身的效果。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 12</b><p>如果收入在斷點跳了 1 萬，買無人機的比例跳了 50 個百分點，那「真的買了無人機」的效果是多少？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>2 萬（1 ÷ 0.5）。只有一半的人因為補助去買，效果被稀釋成一半，除回去就是 2 萬。</p></div>
+  </details>
+</div>
+<h3>⑤ 穩健性：換個方法再驗一次</h3>
+<p>算出一個數字還不夠，要證明它不是「剛好」算出來的。兩招：</p>
+<p><strong>招式 1：換頻寬。</strong>頻寬變窄、變寬，結果要差不多。Dell 也是這樣做，離邊界 100、75、50 公里都算一次。</p>
+<div class="widget">
+  <p class="widget-hint">🎮 拉滑桿改頻寬，看用到幾戶、效果和誤差範圍怎麼變；按鈕是第四關用的三個頻寬。</p>
+<div class="rdd-bw" id="rdd-bw">
+<style>
+.rdd-bw{--ink:#2d2a26;--muted:#6f685d;--line:#ece7de;--surface:#ffffff;--soft:#f6f3ed;--sea:#4E6E86;--warn:#C07A2C;color:var(--ink);font-variant-numeric:tabular-nums}
+.rdd-bw .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:8px;font-size:15px}
+.rdd-bw .ctl label{color:var(--muted)}
+.rdd-bw input[type=range]{flex:1 1 200px;accent-color:var(--sea);margin:0}
+.rdd-bw .cv{font-size:18px;font-weight:600;color:var(--sea);min-width:6em}
+.rdd-bw .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.rdd-bw .seg button{font:inherit;font-size:14px;padding:6px 12px;border:0;background:var(--surface);color:var(--muted);cursor:pointer}
+.rdd-bw .seg button[aria-pressed="true"]{background:var(--sea);color:var(--surface)}
+.rdd-bw .seg button:focus-visible{outline:2px solid var(--warn);outline-offset:-2px}
+.rdd-bw .lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin:0 0 4px}
+.rdd-bw .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.rdd-bw svg{display:block;width:100%;height:auto}
+.rdd-bw svg text{font-family:inherit}
+.rdd-bw .tick{font-size:12px;fill:var(--muted)}
+.rdd-bw .lab{font-size:12px;font-weight:600}
+.rdd-bw .out{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:15px;line-height:1.8;margin-top:6px}
+.rdd-bw .big{font-size:18px;font-weight:600}
+.rdd-bw .fine{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+@media (max-width:560px){.rdd-bw .tick,.rdd-bw .lab{font-size:20px}}
+</style>
+<div class="ctl">
+  <label for="rdd-bw-r">頻寬：斷點左右各看多寬</label>
+  <input type="range" id="rdd-bw-r" min="0" max="15" step="1" value="4">
+  <span class="cv" id="rdd-bw-v"></span>
+</div>
+<div class="seg" role="group" aria-label="第四關用的三個頻寬">
+  <button type="button" data-i="2">一半 0.103</button>
+  <button type="button" data-i="4">Stata 挑的 0.205</button>
+  <button type="button" data-i="8">兩倍 0.410</button>
+</div>
+<div class="lg">
+  <span><i class="dot" style="background:#4E6E86"></i>不到 2 公頃，用到的</span>
+  <span><i class="dot" style="background:#C07A2C"></i>2 公頃以上，用到的</span>
+  <span><i class="dot" style="background:#d3ccc0"></i>頻寬外，沒用到</span>
+</div>
+<svg id="rdd-bw-svg" viewBox="0 0 640 300" role="img" aria-label="耕作面積和每公頃收入"></svg>
+<svg id="rdd-bw-ci" viewBox="0 0 640 120" role="img" aria-label="買了無人機的效果和誤差範圍"></svg>
+<div class="out" id="rdd-bw-out" aria-live="polite"></div>
+<p class="fine">教學用假設例子（第三關的 1,000 戶農家）。每個點是 0.05 公頃一格的平均收入；線是頻寬內兩邊各畫一條直線，越靠近斷點的農戶算得越重。誤差範圍是一般算法的 95% 信賴區間，比第四關 Stata 的 Robust 那列窄；顯不顯著，以第四關為準。</p>
+<script>
+(function(){
+  var root = document.getElementById('rdd-bw');
+  if (!root) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  function q(s){ return root.querySelector(s); }
+  function el(tag, attrs, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // 教學用假設資料（1,000 戶）事先算好的結果，每一列：
+  // [頻寬, 左邊戶數, 右邊戶數, 左線在 2 公頃的高度, 左線斜率, 右線在 2 公頃的高度, 右線斜率, 收入的跳, 買無人機比例的跳, 效果, 誤差範圍下限, 上限]
+  var T = [
+    [0.06, 28, 39, 5.86, -4.17, 7.01, 15.81, 1.16, 0.715, 1.62, -0.28, 3.52],
+    [0.08, 42, 53, 5.79, -7.34, 7.11, 7.61, 1.32, 0.744, 1.77, 0.27, 3.28],
+    [0.103, 62, 78, 5.89, -3.82, 7.17, 4.29, 1.28, 0.751, 1.7, 0.32, 3.08],
+    [0.15, 87, 110, 6.03, 0.01, 7.22, 1.9, 1.19, 0.703, 1.69, 0.39, 2.99],
+    [0.205, 129, 152, 6.06, 0.5, 7.25, 1.29, 1.2, 0.665, 1.8, 0.61, 2.98],
+    [0.25, 154, 184, 6.08, 0.94, 7.23, 1.62, 1.15, 0.625, 1.84, 0.7, 2.98],
+    [0.3, 199, 214, 6.15, 1.86, 7.22, 1.8, 1.07, 0.6, 1.78, 0.7, 2.87],
+    [0.35, 238, 234, 6.14, 1.76, 7.25, 1.49, 1.1, 0.596, 1.85, 0.84, 2.86],
+    [0.41, 296, 260, 6.11, 1.43, 7.25, 1.47, 1.14, 0.587, 1.94, 1.0, 2.89],
+    [0.45, 319, 280, 6.1, 1.34, 7.24, 1.52, 1.14, 0.586, 1.95, 1.06, 2.85],
+    [0.5, 349, 300, 6.08, 1.19, 7.23, 1.61, 1.15, 0.585, 1.97, 1.13, 2.82],
+    [0.6, 417, 332, 6.06, 1.07, 7.24, 1.58, 1.18, 0.584, 2.02, 1.24, 2.8],
+    [0.7, 487, 355, 6.07, 1.13, 7.25, 1.46, 1.18, 0.586, 2.02, 1.3, 2.74],
+    [0.8, 559, 364, 6.11, 1.31, 7.26, 1.42, 1.15, 0.581, 1.98, 1.3, 2.67],
+    [0.9, 593, 373, 6.13, 1.38, 7.26, 1.44, 1.13, 0.578, 1.96, 1.3, 2.62],
+    [1.0, 624, 375, 6.15, 1.48, 7.25, 1.49, 1.1, 0.574, 1.91, 1.27, 2.56]
+  ];
+  // 每 0.05 公頃一格：[格子中點 − 2, 平均收入, 戶數]
+  var bins = [[-0.975, 4.45, 12], [-0.925, 4.14, 15], [-0.875, 4.04, 11], [-0.825, 4.86, 23], [-0.775, 5.29, 31], [-0.725, 4.65, 38], [-0.675, 4.98, 35], [-0.625, 5.26, 38], [-0.575, 5.18, 34], [-0.525, 5.57, 31], [-0.475, 5.73, 32], [-0.425, 5.75, 39], [-0.375, 5.32, 40], [-0.325, 6.19, 40], [-0.275, 5.55, 43], [-0.225, 5.5, 34], [-0.175, 5.87, 35], [-0.125, 5.95, 32], [-0.075, 6.17, 34], [-0.025, 6.01, 28], [0.025, 7.26, 34], [0.075, 7.43, 36], [0.125, 7.45, 40], [0.175, 7.06, 36], [0.225, 8.08, 38], [0.275, 7.59, 30], [0.325, 7.34, 20], [0.375, 7.65, 22], [0.425, 8.29, 24], [0.475, 7.99, 20], [0.525, 8.12, 17], [0.575, 7.27, 15], [0.625, 8.29, 11], [0.675, 8.53, 12], [0.725, 7.82, 6], [0.775, 8.81, 3], [0.825, 8.95, 8], [0.875, 7.57, 1], [0.925, 11.58, 2]];
+  var X0 = 56, X1 = 620, YB = 250, YT = 16;
+  function sx(x){ return X0 + (X1 - X0) * (x + 1) / 2; }
+  function sy(v){ return YB - (YB - YT) * (v - 3) / 9; }
+  function f2(v){ return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2); }
+  function render(i){
+    var e = T[i], h = e[0], svg = q('#rdd-bw-svg');
+    q('#rdd-bw-v').textContent = '±' + h + ' 公頃';
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.appendChild(el('rect', { x: sx(-h), y: YT, width: sx(h) - sx(-h), height: YB - YT, fill: '#f6f3ed' }));
+    [4, 6, 8, 10, 12].forEach(function(t){
+      svg.appendChild(el('line', { x1: X0, x2: X1, y1: sy(t), y2: sy(t), stroke: '#ece7de', 'stroke-dasharray': '3 3' }));
+      svg.appendChild(el('text', { 'class': 'tick', x: X0 - 8, y: sy(t) + 4, 'text-anchor': 'end' }, t));
+    });
+    svg.appendChild(el('line', { x1: X0, x2: X1, y1: YB, y2: YB, stroke: '#8a8378' }));
+    [1, 1.5, 2, 2.5, 3].forEach(function(t){
+      svg.appendChild(el('text', { 'class': 'tick', x: sx(t - 2), y: YB + 20, 'text-anchor': 'middle' }, t));
+    });
+    svg.appendChild(el('text', { 'class': 'tick', x: X1, y: YB + 44, 'text-anchor': 'end' }, '耕作面積（公頃）→'));
+    svg.appendChild(el('text', { 'class': 'tick', x: X0 + 6, y: YT + 12 }, '每公頃收入（萬元）'));
+    svg.appendChild(el('line', { x1: sx(0), x2: sx(0), y1: YT, y2: YB, stroke: '#2d2a26', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }));
+    bins.forEach(function(p){
+      var on = Math.abs(p[0]) < h;
+      var c = el('circle', { cx: sx(p[0]), cy: sy(p[1]), r: 5, fill: on ? (p[0] < 0 ? '#4E6E86' : '#C07A2C') : '#d3ccc0', stroke: '#ffffff', 'stroke-width': 1.5 });
+      c.appendChild(el('title', {}, (2 + p[0] - 0.025).toFixed(2) + '～' + (2 + p[0] + 0.025).toFixed(2) + ' 公頃：' + p[2] + ' 戶，平均 ' + p[1].toFixed(2) + ' 萬元'));
+      svg.appendChild(c);
+    });
+    var hi = Math.min(h, 0.94);
+    svg.appendChild(el('line', { x1: sx(-h), y1: sy(e[3] - e[4] * h), x2: sx(0), y2: sy(e[3]), stroke: '#4E6E86', 'stroke-width': 3.5 }));
+    svg.appendChild(el('line', { x1: sx(0), y1: sy(e[5]), x2: sx(hi), y2: sy(e[5] + e[6] * hi), stroke: '#C07A2C', 'stroke-width': 3.5 }));
+
+    var ci = q('#rdd-bw-ci'), VMIN = -2, VMAX = 6, YL = 66;
+    function cx(v){ return 30 + 580 * (Math.max(VMIN, Math.min(VMAX, v)) - VMIN) / (VMAX - VMIN); }
+    while (ci.firstChild) ci.removeChild(ci.firstChild);
+    ci.appendChild(el('line', { x1: 30, x2: 610, y1: YL, y2: YL, stroke: '#8a8378' }));
+    for (var t = VMIN; t <= VMAX; t++) {
+      ci.appendChild(el('line', { x1: cx(t), x2: cx(t), y1: YL - 4, y2: YL + 4, stroke: '#8a8378' }));
+      if (t % 2 === 0) ci.appendChild(el('text', { 'class': 'tick', x: cx(t), y: YL + 22, 'text-anchor': 'middle' }, t < 0 ? '−' + (-t) : t));
+    }
+    ci.appendChild(el('text', { 'class': 'tick', x: 610, y: YL + 46, 'text-anchor': 'end' }, '買了無人機，每公頃多賺幾萬元'));
+    ci.appendChild(el('line', { x1: cx(2), x2: cx(2), y1: 8, y2: YL + 6, stroke: '#A8452F', 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+    ci.appendChild(el('text', { 'class': 'lab', x: cx(2) + 8, y: 20, fill: '#A8452F' }, '真效果 2.0 萬'));
+    var l = e[10], u = e[11];
+    ci.appendChild(el('rect', { x: cx(l), y: YL - 32, width: Math.max(cx(u) - cx(l), 2), height: 14, rx: 4, fill: '#4E6E86', opacity: 0.35 }));
+    ci.appendChild(el('circle', { cx: cx(e[9]), cy: YL - 25, r: 7, fill: '#4E6E86', stroke: '#ffffff', 'stroke-width': 2 }));
+
+    var N = e[1] + e[2], msg;
+    if (N < 200) msg = '<b>很窄</b>：兩邊的農戶很像，可是人少，誤差範圍很寬，答案比較不穩。';
+    else if (h <= 0.5) msg = '<b>中間</b>：兩邊還算像，人也夠多，誤差範圍沒那麼寬。';
+    else msg = '<b>很寬</b>：人多、誤差範圍窄，可是把 1 公頃的小農和快 3 公頃的大農也拿來比了，兩邊越來越不像。';
+    q('#rdd-bw-out').innerHTML =
+      '用到 <b>' + e[1] + ' ＋ ' + e[2] + ' ＝ ' + N + ' 戶</b>（全部 1,000 戶）<br>' +
+      '收入的跳 ' + f2(e[7]) + ' 萬 ÷ 買無人機比例的跳 ' + e[8].toFixed(3) + ' ＝ <span class="big">' + f2(e[9]) + ' 萬</span>（誤差範圍 ' + f2(l) + ' ～ ' + f2(u) + '）<br>' + msg;
+    svg.setAttribute('aria-label', '頻寬 ' + h + ' 公頃，用到 ' + N + ' 戶，收入在 2 公頃跳 ' + f2(e[7]) + ' 萬元');
+    ci.setAttribute('aria-label', '買了無人機的效果 ' + f2(e[9]) + ' 萬元，誤差範圍 ' + f2(l) + ' 到 ' + f2(u));
+    root.querySelectorAll('.seg button').forEach(function(b){
+      b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-i')) === i));
+    });
+  }
+  var slider = q('#rdd-bw-r');
+  slider.addEventListener('input', function(){ render(Number(slider.value)); });
+  root.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){ slider.value = b.getAttribute('data-i'); render(Number(slider.value)); });
+  });
+  render(4);
+})();
+</script>
+</div>
+</div>
+<p>拉拉看：頻寬越窄，用到的農戶越少，誤差範圍越寬；可是效果一直在 1.6 到 2.0 萬上下，結果是穩的。</p>
+<p><strong>招式 2：安慰劑斷點（placebo cutoff）。</strong>安慰劑是新藥實驗裡，給對照組吃的「沒有藥效的糖錠」。安慰劑斷點就是故意在一個什麼政策都沒有的地方假裝有斷點，跑一次 RDD，應該不會跳。</p>
+<ul>
+  <li>小細節：只用假斷點那一側的資料。例如假斷點 1.5 公頃，只用 2 公頃以下的農戶，免得真正的跳混進來。</li>
+</ul>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>情況</th><th>假斷點</th><th>真斷點</th><th>結論</th></tr></thead>
+    <tbody>
+      <tr><td>理想</td><td>不跳</td><td>跳</td><td>只有有政策的地方在跳 ✅</td></tr>
+      <tr><td>有問題</td><td>也跳很大</td><td>跳</td><td>沒政策的地方也會跳，代表資料本來就會亂跳，真斷點的跳要打折扣 ❌</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li><strong>比喻</strong>：吃糖錠的人如果也「病好了」，新藥的效果就很可疑。</li>
+</ul>
+<div class="key">換頻寬，結果要差不多；換到假斷點，結果要不跳。兩個都過，才算穩。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 13</b><p>在 2.5 公頃（根本沒有任何政策）假裝有斷點，結果收入也跳了一大截，而且很顯著。這代表 2 公頃的補助效果更可信，還是要打折扣？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>要打折扣。假斷點應該不跳，它也跳，代表資料本來就會亂跳，2 公頃的跳可能也只是亂跳的一次。</p></div>
+  </details>
+</div>
+</section>
+
+<!-- ============ 第四關 ============ -->
+<section class="stage" id="s4">
+<span class="stage-tag">第四關</span>
+<h2>Stata 實作：無人機補助跑一遍</h2>
+<div class="aside">
+<strong>這份資料是假設的</strong>
+<p><code>rdd_farm.dta</code> 就是第三關那 1,000 戶稻農，教學用假設例子，不是真實調查。下面的表是用 Stata 16.0 真的跑出來的。想看真實資料，請看「補充 1」的美國參議院選舉。</p>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th></th><th>變數名稱</th><th>意思</th></tr></thead>
+    <tbody>
+      <tr><td>結果</td><td><code>inc</code></td><td>每公頃淨收入（萬元，補助後）</td></tr>
+      <tr><td>處理</td><td><code>drone</code></td><td>有沒有買植保無人機</td></tr>
+      <tr><td>驅動變數</td><td><code>x</code></td><td>耕作面積減 2，斷點就是 0</td></tr>
+      <tr><td>有沒有資格</td><td><code>elig</code></td><td>面積 2 公頃以上＝1</td></tr>
+      <tr><td>共變數</td><td><code>inc_pre</code>、<code>age</code>、<code>coop</code></td><td>去年收入、農民年齡、有沒有加入產銷班</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><strong>這次的三個指令</strong>（都是外掛套件，do 檔開頭會安裝）</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>指令</th><th>做什麼</th><th>對應第三關</th></tr></thead>
+    <tbody>
+      <tr><td><a href="stata-cheatsheet.html#rdplot"><code>rdplot</code></a></td><td>畫 RDD 招牌圖</td><td>①</td></tr>
+      <tr><td><a href="stata-cheatsheet.html#rddensity"><code>rddensity</code></a></td><td>密度檢定</td><td>②</td></tr>
+      <tr><td><a href="stata-cheatsheet.html#rdrobust"><code>rdrobust</code></a></td><td>估計斷點上的跳；<code>c(0)</code> 是斷點在 0，<code>fuzzy(drone)</code> 是用 fuzzy，<code>h()</code> 是自己指定頻寬</td><td>③ ④ ⑤</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><strong>拿資料</strong>：<a href="data/rdd_farm.dta" download>下載 rdd_farm.dta</a>，或在 Stata 直接讀網址：</p>
+<pre><code>use "https://yy60716-crab.github.io/my-site/data/rdd_farm.dta", clear</code></pre>
+<h3>do 檔</h3>
+<p>Stata 16.0 可以跑；行尾 <code>//</code> 是 2026-12-27 用 Stata 16.0 實跑的數字；指令說明放在「<a href="stata-cheatsheet.html">Stata 基本指令小抄</a>」頁。</p>
+<a class="dl" href="data/rdd_lesson4.do" download>⬇ 下載 do 檔 rdd_lesson4.do</a>
+<details class="out"><summary>展開 do 檔完整 code</summary>
+<pre><code>* ====================================================================
+* RDD <span class="w2">第</span><span class="w2">四</span><span class="w2">關</span><span class="w2">：</span>Stata <span class="w2">實</span><span class="w2">作</span><span class="w2">（</span>Stata 16.0 <span class="w2">就</span><span class="w2">能</span><span class="w2">跑</span><span class="w2">）</span>
+* <span class="w2">資</span><span class="w2">料</span><span class="w2">：</span>rdd_farm.dta<span class="w2">（</span><span class="w2">教</span><span class="w2">學</span><span class="w2">用</span><span class="w2">假</span><span class="w2">設</span><span class="w2">例</span><span class="w2">子</span><span class="w2">：</span><span class="w2">植</span><span class="w2">保</span><span class="w2">無</span><span class="w2">人</span><span class="w2">機</span><span class="w2">補</span><span class="w2">助</span><span class="w2">，</span>1,000 <span class="w2">戶</span><span class="w2">稻</span><span class="w2">農</span><span class="w2">）</span>
+* ====================================================================
+
+clear all
+set more off
+capture log close
+
+global work "C:\<span class="w2">我</span><span class="w2">的</span><span class="w2">資</span><span class="w2">料</span><span class="w2">夾</span>"     // <span class="w2">改</span><span class="w2">成</span><span class="w2">你</span><span class="w2">的</span><span class="w2">資</span><span class="w2">料</span><span class="w2">夾</span>
+cd "$work"
+
+log using "$work/rdd_lesson4.log", replace text
+
+* ====================================================================
+* <span class="w2">安</span><span class="w2">裝</span><span class="w2">套</span><span class="w2">件</span><span class="w2">（</span><span class="w2">成</span><span class="w2">功</span><span class="w2">一</span><span class="w2">次</span><span class="w2">以</span><span class="w2">後</span><span class="w2">可</span><span class="w2">以</span><span class="w2">跳</span><span class="w2">過</span><span class="w2">）</span>
+* ====================================================================
+capture ado uninstall rdrobust
+capture erase "`c(sysdir_plus)'l/lrdrobust.mlib"
+net install st0366_1, from("http://www.stata-journal.com/software/sj17-2") replace
+net install rddensity, from("https://raw.githubusercontent.com/rdpackages/rddensity/main/stata") replace
+copy "https://raw.githubusercontent.com/rdpackages/rddensity/main/stata/rddensity_fun.do" "`c(sysdir_plus)'r/rddensity_fun.do", replace
+mata: mata mlib index
+
+* ====================================================================
+* <span class="w2">讀</span><span class="w2">資</span><span class="w2">料</span>
+* ====================================================================
+use "https://yy60716-crab.github.io/my-site/data/rdd_farm.dta", clear
+des
+sum                                 // 1,000 <span class="w2">戶</span>
+tab elig drone                      // <span class="w2">有</span><span class="w2">資</span><span class="w2">格</span> 375 <span class="w2">戶</span><span class="w2">，</span><span class="w2">其</span><span class="w2">中</span> 253 <span class="w2">戶</span><span class="w2">買</span><span class="w2">了</span>
+
+* ====================================================================
+* <span class="w2">直</span><span class="w2">接</span><span class="w2">比</span><span class="w2">（</span><span class="w2">等</span><span class="w2">一</span><span class="w2">下</span><span class="w2">拿</span><span class="w2">來</span><span class="w2">比</span><span class="w2">）</span>
+* ====================================================================
+reg inc drone, vce(robust)          // 2.878<span class="w2">（</span><span class="w2">高</span><span class="w2">估</span><span class="w2">）</span>
+
+* ====================================================================
+* <span class="w2">手</span><span class="w2">算</span><span class="w2">版</span><span class="w2">：</span><span class="w2">頻</span><span class="w2">寬</span> 0.5<span class="w2">，</span><span class="w2">兩</span><span class="w2">邊</span><span class="w2">各</span><span class="w2">畫</span><span class="w2">一</span><span class="w2">條</span><span class="w2">線</span><span class="w2">（</span><span class="w2">不</span><span class="w2">用</span><span class="w2">套</span><span class="w2">件</span><span class="w2">）</span>
+* ====================================================================
+gen double w  = 1 - abs(x)/0.5 if abs(x) &lt; 0.5
+gen double xr = x*elig
+reg inc elig x xr [aw=w], vce(robust)                    // elig 1.155
+reg drone elig x xr [aw=w], vce(robust)                  // elig .585
+ivregress 2sls inc x xr (drone = elig) [aw=w], vce(robust)   // drone 1.975
+
+* ====================================================================
+* ① <span class="w2">先</span><span class="w2">畫</span><span class="w2">圖</span>
+* ====================================================================
+rdplot inc x, c(0) p(1)
+graph export "$work/rdd_plot_inc.png", replace
+rdplot drone x, c(0) p(1)
+graph export "$work/rdd_plot_drone.png", replace
+
+* ====================================================================
+* ② <span class="w2">密</span><span class="w2">度</span><span class="w2">檢</span><span class="w2">定</span>
+* ====================================================================
+rddensity x, c(0)                   // p .957
+histogram x, start(-1) width(0.1) freq xline(0)
+graph export "$work/rdd_density.png", replace
+
+* ====================================================================
+* ③ <span class="w2">兩</span><span class="w2">邊</span><span class="w2">像</span><span class="w2">不</span><span class="w2">像</span>
+* ====================================================================
+rdrobust inc_pre x, c(0)            // p .876
+rdrobust age x, c(0)                // p .522
+rdrobust coop x, c(0)               // p .972
+
+* ====================================================================
+* ④ <span class="w2">估</span><span class="w2">計</span>
+* ====================================================================
+rdrobust inc x, c(0)                // 1.114<span class="w2">（</span>p .031<span class="w2">）</span>
+rdrobust drone x, c(0)              // .625<span class="w2">（</span>p .000<span class="w2">）</span>
+rdrobust inc x, c(0) fuzzy(drone)   // 1.797<span class="w2">（</span>p .017<span class="w2">）</span>
+
+* ====================================================================
+* ⑤ <span class="w2">穩</span><span class="w2">健</span><span class="w2">性</span><span class="w2">：</span><span class="w2">頻</span><span class="w2">寬</span><span class="w2">一</span><span class="w2">半</span><span class="w2">、</span><span class="w2">兩</span><span class="w2">倍</span>
+* ====================================================================
+quietly rdrobust inc x, c(0) fuzzy(drone)
+local h  = e(h_l)
+local h1 = `h'/2
+local h2 = `h'*2
+display "<span class="w2">最</span><span class="w2">適</span><span class="w2">頻</span><span class="w2">寬</span> = " `h'             // .205
+rdrobust inc x, c(0) fuzzy(drone) h(`h1')   // 1.701<span class="w2">（</span>p .106<span class="w2">）</span>
+rdrobust inc x, c(0) fuzzy(drone) h(`h2')   // 1.942<span class="w2">（</span>p .027<span class="w2">）</span>
+
+* ====================================================================
+* ⑤ <span class="w2">穩</span><span class="w2">健</span><span class="w2">性</span><span class="w2">：</span><span class="w2">安</span><span class="w2">慰</span><span class="w2">劑</span><span class="w2">斷</span><span class="w2">點</span>
+* ====================================================================
+rdrobust inc x if x &lt; 0, c(-0.5)    // <span class="w2">假</span><span class="w2">斷</span><span class="w2">點</span> 1.5 <span class="w2">公</span><span class="w2">頃</span><span class="w2">：</span>.058<span class="w2">（</span>p .962<span class="w2">）</span>
+rdrobust inc x if x &gt;= 0, c(0.5)    // <span class="w2">假</span><span class="w2">斷</span><span class="w2">點</span> 2.5 <span class="w2">公</span><span class="w2">頃</span><span class="w2">：</span>1.262<span class="w2">（</span>p .279<span class="w2">）</span>
+
+* ====================================================================
+* <span class="w2">補</span><span class="w2">充</span><span class="w2">：</span><span class="w2">真</span><span class="w2">實</span><span class="w2">資</span><span class="w2">料</span><span class="w2">，</span><span class="w2">美</span><span class="w2">國</span><span class="w2">參</span><span class="w2">議</span><span class="w2">院</span><span class="w2">選</span><span class="w2">舉</span> 1914–2010
+* ====================================================================
+use "https://raw.githubusercontent.com/rdpackages/rdrobust/main/stata/rdrobust_senate.dta", clear
+des
+sum vote margin demvoteshlag1
+rdplot vote margin, c(0) p(1)
+graph export "$work/rdd_plot_senate.png", replace
+rddensity margin, c(0)              // p .381
+rdrobust demvoteshlag1 margin, c(0) // p .238
+rdrobust vote margin, c(0)          // 7.416<span class="w2">（</span>p .000<span class="w2">）</span>
+
+log close</code></pre>
+</details>
+<p>每個指令在做什麼 → <a href="stata-cheatsheet.html">Stata 基本指令小抄</a></p>
+<details class="out fold"><summary>安裝套件時跳紅字怎麼辦？</summary>
+<div class="fold-body">
+<ul>
+  <li><strong><code>if not allowed</code></strong>：GitHub 上的新版 <code>rdrobust</code> 要 Stata 16.1 以上才能跑。這份 do 檔裝的是 2017 年刊在 Stata Journal 的版本，16.0 就能用。如果你的 Stata 是 16.1 以上，也可以裝新版，數字可能會差一點點。</li>
+  <li><strong><code>rddensity_fun.do not found</code></strong>：<code>rddensity</code> 安裝時不會帶這個輔助檔，do 檔裡的 <code>copy</code> 那一行就是在補下載。</li>
+  <li><strong>資料夾多了幾個 <code>.mo</code> 檔</strong>：那是 <code>rddensity</code> 執行時存下來的計算小程式，不是結果，可以刪掉，下次跑會自己再做一份。</li>
+</ul>
+</div>
+</details>
+<h4><code>rdrobust</code> 的表只看三個地方</h4>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>要看什麼</th><th>表裡的哪裡</th></tr></thead>
+    <tbody>
+      <tr><td>樣本數</td><td><code>Eff. Number of obs</code>（頻寬裡面真正用到的，左右各幾筆）</td></tr>
+      <tr><td>係數</td><td><code>Coef.</code> 的 <code>Conventional</code> 那一列</td></tr>
+      <tr><td>顯著性</td><td>p 值那一欄的 <code>Robust</code> 那一列</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><strong>為什麼係數和顯著性看不同列？</strong>Conventional（傳統）是兩邊各畫一條直線算出來的跳。可是真實的關係可能有點彎，直線會有一點點偏；Robust（穩健）把這個偏差修正掉，也把誤差範圍放寬，所以判斷顯著比較保守（Calonico, Cattaneo &amp; Titiunik 2014）。像外送 App 說「25 分鐘到」是最好的單一猜測，但要判斷趕不趕得上開會，就要把塞車的可能也算進去。</p>
+<h3>讀輸出 1：先看圖（①）</h3>
+<figure class="shot">
+  <img src="images/rdd_plot_drone.png" alt="rdplot 畫的買無人機比例：線在 2 公頃的地方從約 7% 跳到約 63%。" width="1259" height="916" decoding="sync">
+  <figcaption><code>rdplot drone x</code> 畫的。買無人機的比例，在 2 公頃從約 7% 跳到約 63%。</figcaption>
+</figure>
+<h4>怎麼讀</h4>
+<ul>
+  <li>看圖只看一件事：線在 0（也就是 2 公頃）有沒有斷開。收入那張圖（第三關 ①）從約 6.2 萬跳到約 7.2 萬；這張從約 7% 跳到約 63%。</li>
+  <li>不是從 0% 跳到 100%，所以要用 fuzzy。</li>
+</ul>
+<h3>讀輸出 2：密度檢定（②）</h3>
+<details class="out"><summary>展開 Stata 輸出（密度檢定）</summary>
+<pre><code>. rddensity x, c(0)
+Computing data-driven bandwidth selectors.
+
+Point estimates and standard errors have been adjusted for repeated observations.
+(Use option nomasspoints to suppress this adjustment.)
+
+RD Manipulation test using local polynomial density estimation.
+
+     c =     0.000 | Left of c  Right of c          Number of obs =         1000
+-------------------+----------------------          Model         = unrestricted
+     Number of obs |       625         375          BW method     =         comb
+Eff. Number of obs |       246         225          Kernel        =   triangular
+    Order est. (p) |         2           2          VCE method    =    jackknife
+    Order bias (q) |         3           3
+       BW est. (h) |     0.355       0.330
+
+Running variable: x.
+------------------------------------------
+            Method |      T          P&gt;|T|
+-------------------+----------------------
+            Robust |   -0.0539      0.9570
+------------------------------------------
+
+P-values of binomial tests. (H0: prob = .5)
+-----------------------------------------------------
+     Window Length |       &lt;c         &gt;=c |     P&gt;|T|
+-------------------+----------------------+----------
+   0.040 +   0.040 |       26          34 |    0.3663
+   0.075 +   0.072 |       42          53 |    0.3049
+   0.110 +   0.104 |       62          78 |    0.2047
+   0.145 +   0.137 |       87         105 |    0.2198
+   0.180 +   0.169 |      106         120 |    0.3872
+   0.215 +   0.201 |      135         152 |    0.3450
+   0.250 +   0.233 |      154         174 |    0.2941
+   0.285 +   0.265 |      197         195 |    0.9597
+   0.320 +   0.298 |      214         214 |    1.0000
+   0.355 +   0.330 |      246         225 |    0.3568
+-----------------------------------------------------</code></pre>
+</details>
+<figure class="shot">
+  <img src="images/rdd_density.png" alt="每 0.1 公頃一格的農戶數：斷點左邊 62 戶、右邊 70 戶，差不多高。" width="1259" height="916" decoding="sync">
+  <figcaption>每 0.1 公頃一格的農戶數，紅線是斷點。左邊那根 62 戶、右邊 70 戶，差不多高。</figcaption>
+</figure>
+<h4>怎麼讀</h4>
+<ul>
+  <li>樣本數：全部 1,000 戶，斷點附近真正用到的是左邊 246 戶、右邊 225 戶。</li>
+  <li>顯著性：p ＝ 0.957，不顯著。<strong>這裡不顯著才是好消息</strong>，代表看不出有人湊面積擠過 2 公頃。</li>
+  <li>提醒：這個檢定只問「有沒有人擠過去」，沒有效果大小要讀；下面 binomial tests 那張是輔助用的，可以跳過。</li>
+</ul>
+<div class="key">估計效果時希望 p 值小，檢查有沒有人作弊時希望 p 值大。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 14</b><p>超商集滿 30 點送限量公仔。我們拿大家的點數做密度檢定，斷點是 30 點，p 值是 0.001。這代表什麼？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>30 點附近的人數有突然的變化，很可能有人特地湊到 30 點。</p></div>
+  </details>
+</div>
+<h3>讀輸出 3：兩邊像不像（③）</h3>
+<details class="out"><summary>展開 Stata 輸出（去年收入）</summary>
+<pre><code>. rdrobust inc_pre x, c(0)
+
+Sharp RD estimates using local polynomial regression.
+
+      Cutoff c = 0 | Left of c  Right of c            Number of obs =       1000
+-------------------+----------------------            BW type       =      mserd
+     Number of obs |       625         375            Kernel        = Triangular
+Eff. Number of obs |       149         174            VCE method    =         NN
+    Order est. (p) |         1           1
+    Order bias (q) |         2           2
+       BW est. (h) |     0.233       0.233
+       BW bias (b) |     0.356       0.356
+         rho (h/b) |     0.654       0.654
+
+Outcome: inc_pre. Running variable: x.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P&gt;|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional |  .03795     .32089   0.1183   0.906   -.590986      .666893
+            Robust |     -          -     0.1555   0.876   -.685635      .803789
+--------------------------------------------------------------------------------</code></pre>
+</details>
+<h4>怎麼讀</h4>
+<ul>
+  <li>樣本數：左 149 戶、右 174 戶，共 323 戶。</li>
+  <li>係數：0.038 萬，幾乎是 0。</li>
+  <li>顯著性：p ＝ 0.876，不顯著。去年的收入在 2 公頃沒有跳，過關 ✅</li>
+</ul>
+<h4>為什麼 1,000 戶只用到 323 戶？</h4>
+<p>因為 RDD 只用斷點附近的農戶，太遠的不用。多近才算「附近」，就是第二關講的頻寬。表裡其實有兩列樣本數：</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>表裡的字</th><th>意思</th><th>左邊</th><th>右邊</th><th>合計</th></tr></thead>
+    <tbody>
+      <tr><td><code>Number of obs</code></td><td>資料裡全部的農戶</td><td>625</td><td>375</td><td>1,000</td></tr>
+      <tr><td><code>BW est. (h)</code></td><td>Stata 挑的頻寬（公頃）</td><td>0.233</td><td>0.233</td><td></td></tr>
+      <tr><td><code>Eff. Number of obs</code></td><td>頻寬裡面、真正用到的農戶</td><td>149</td><td>174</td><td>323</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>頻寬 0.233 的意思是只看 2 公頃上下 0.233，也就是 <strong>1.77 到 2.23 公頃</strong>的農戶。種 1 公頃的小農和種 2.9 公頃的大農差太多，拿來比不公平，所以不用。<code>Eff.</code> 是 effective，「有效的」。讀 RDD 的樣本數要看這一列，才知道結果實際上是靠幾戶算出來的。</p>
+<p>年齡和產銷班的表長得一樣，整理在一起：</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>共變數</th><th>樣本數（左／右）</th><th>係數</th><th>p 值（Robust）</th><th>過關嗎</th></tr></thead>
+    <tbody>
+      <tr><td>去年收入</td><td>149／174</td><td style="white-space:nowrap">0.038 萬</td><td>0.876</td><td>✅</td></tr>
+      <tr><td>年齡</td><td>206／219</td><td>−0.93 歲</td><td>0.522</td><td>✅</td></tr>
+      <tr><td>有加入產銷班</td><td>214／220</td><td>−0.6 個百分點</td><td>0.972</td><td>✅</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>年齡差了 0.93 歲，但 p 值很大，這點差距可能只是巧合，不能說真的有跳。這裡的數字跟第三關 ③ 不太一樣，是因為第三關固定用頻寬 0.5，這裡是 Stata 自己挑頻寬。</p>
+<details class="out"><summary>年齡、產銷班的完整輸出</summary>
+<pre><code>. rdrobust age x, c(0)
+
+Sharp RD estimates using local polynomial regression.
+
+      Cutoff c = 0 | Left of c  Right of c            Number of obs =       1000
+-------------------+----------------------            BW type       =      mserd
+     Number of obs |       625         375            Kernel        = Triangular
+Eff. Number of obs |       206         219            VCE method    =         NN
+    Order est. (p) |         1           1
+    Order bias (q) |         2           2
+       BW est. (h) |     0.304       0.304
+       BW bias (b) |     0.491       0.491
+         rho (h/b) |     0.620       0.620
+
+Outcome: age. Running variable: x.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P&gt;|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional | -.93078     1.8117   -0.5138  0.607   -4.48162      2.62005
+            Robust |     -          -     -0.6408  0.522   -5.61786      2.84939
+--------------------------------------------------------------------------------
+
+. rdrobust coop x, c(0)
+
+Sharp RD estimates using local polynomial regression.
+
+      Cutoff c = 0 | Left of c  Right of c            Number of obs =       1000
+-------------------+----------------------            BW type       =      mserd
+     Number of obs |       625         375            Kernel        = Triangular
+Eff. Number of obs |       214         220            VCE method    =         NN
+    Order est. (p) |         1           1
+    Order bias (q) |         2           2
+       BW est. (h) |     0.319       0.319
+       BW bias (b) |     0.497       0.497
+         rho (h/b) |     0.643       0.643
+
+Outcome: coop. Running variable: x.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P&gt;|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional |  -.0059     .09835   -0.0600  0.952   -.198656      .186856
+            Robust |     -          -     -0.0357  0.972   -.236112      .227666
+--------------------------------------------------------------------------------</code></pre>
+</details>
+<div class="key">讀 RDD 的樣本數要看 <code>Eff. Number of obs</code>；檢查兩邊像不像，希望 p 值大。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 15</b><p>還是超商集滿 30 點送公仔。我們檢查「送公仔之前」那個月的來店次數，在 30 點兩邊有沒有跳，p 值是 0.62。這代表過關還是沒過關？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>過關。公仔都還沒送，兩邊的來店次數看不出差別，代表兩邊的人本來就差不多。</p></div>
+  </details>
+</div>
+<h3>讀輸出 4：估計（④）</h3>
+<p>三行指令，三個問題：</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>指令</th><th>在問什麼</th><th>樣本數（左／右）</th><th>係數</th><th>p 值（Robust）</th></tr></thead>
+    <tbody>
+      <tr><td><code>rdrobust inc x, c(0)</code></td><td>有資格，收入跳多少</td><td>173／195</td><td style="white-space:nowrap">1.114 萬</td><td>0.031 ✅</td></tr>
+      <tr><td><code>rdrobust drone x, c(0)</code></td><td>有資格，買機比例跳多少</td><td>154／184</td><td>0.625</td><td>0.000 ✅</td></tr>
+      <tr><td><code>rdrobust inc x, c(0) fuzzy(drone)</code></td><td><strong>真的買了，收入多多少</strong></td><td>129／152</td><td style="white-space:nowrap"><strong>1.797 萬</strong></td><td><strong>0.017 ✅</strong></td></tr>
+    </tbody>
+  </table>
+</div>
+<p>第三行才是我們最想知道的：</p>
+<details class="out"><summary>展開 Stata 輸出（fuzzy 估計）</summary>
+<pre><code>. rdrobust inc x, c(0) fuzzy(drone)
+
+Fuzzy RD estimates using local polynomial regression.
+
+      Cutoff c = 0 | Left of c  Right of c            Number of obs =       1000
+-------------------+----------------------            BW type       =      mserd
+     Number of obs |       625         375            Kernel        = Triangular
+Eff. Number of obs |       129         152            VCE method    =         NN
+    Order est. (p) |         1           1
+    Order bias (q) |         2           2
+       BW est. (h) |     0.205       0.205
+       BW bias (b) |     0.372       0.372
+         rho (h/b) |     0.552       0.552
+
+First-stage estimates. Outcome: drone. Running variable: x.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P&gt;|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional |   .6655      .0898   7.4112   0.000    .489501      .841496
+            Robust |     -          -     6.8234   0.000    .488149      .881592
+--------------------------------------------------------------------------------
+
+Treatment effect estimates. Outcome: inc. Running variable: x. Treatment Status: drone.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P&gt;|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional |  1.7967     .63174   2.8441   0.004    .558558      3.03492
+            Robust |     -          -     2.3960   0.017    .313774       3.1344
+--------------------------------------------------------------------------------</code></pre>
+</details>
+<h4>怎麼讀</h4>
+<ul>
+  <li>樣本數：左 129 戶、右 152 戶，共 281 戶。</li>
+  <li>上面 First-stage（第一階段）：有資格的人，買無人機的比例多了約 67 個百分點，很顯著。補助真的有讓人去買。</li>
+  <li>下面 Treatment effect（處理效果）：因為補助才買無人機的農戶，每公頃收入多 <strong>1.80 萬元</strong>，p ＝ 0.017，顯著。</li>
+</ul>
+<h4>跟真效果比一比</h4>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>算法</th><th>效果</th></tr></thead>
+    <tbody>
+      <tr><td>直接比有買 vs 沒買（<code>reg inc drone</code>）</td><td>2.88 萬，高估 ❌</td></tr>
+      <tr><td>RDD fuzzy，頻寬 0.5（第三關、手算版）</td><td style="white-space:nowrap">1.97 萬</td></tr>
+      <tr><td>RDD fuzzy，Stata 挑的頻寬（<code>rdrobust</code>）</td><td style="white-space:nowrap">1.80 萬</td></tr>
+      <tr><td>設定的真效果</td><td style="white-space:nowrap">2.00 萬</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><code>rdrobust</code> 沒有剛好等於 2.00，因為只用了 281 戶，會有一點誤差。不過它比直接比更接近真效果，而且信賴區間 0.31 到 3.13 有包住 2.00。</p>
+<details class="out"><summary>前兩行指令的完整輸出</summary>
+<pre><code>. rdrobust inc x, c(0)
+
+Sharp RD estimates using local polynomial regression.
+
+      Cutoff c = 0 | Left of c  Right of c            Number of obs =       1000
+-------------------+----------------------            BW type       =      mserd
+     Number of obs |       625         375            Kernel        = Triangular
+Eff. Number of obs |       173         195            VCE method    =         NN
+    Order est. (p) |         1           1
+    Order bias (q) |         2           2
+       BW est. (h) |     0.268       0.268
+       BW bias (b) |     0.407       0.407
+         rho (h/b) |     0.658       0.658
+
+Outcome: inc. Running variable: x.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P&gt;|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional |  1.1142     .41769   2.6674   0.008    .295508      1.93282
+            Robust |     -          -     2.1530   0.031    .097106      2.06893
+--------------------------------------------------------------------------------
+
+. rdrobust drone x, c(0)
+
+Sharp RD estimates using local polynomial regression.
+
+      Cutoff c = 0 | Left of c  Right of c            Number of obs =       1000
+-------------------+----------------------            BW type       =      mserd
+     Number of obs |       625         375            Kernel        = Triangular
+Eff. Number of obs |       154         184            VCE method    =         NN
+    Order est. (p) |         1           1
+    Order bias (q) |         2           2
+       BW est. (h) |     0.249       0.249
+       BW bias (b) |     0.401       0.401
+         rho (h/b) |     0.621       0.621
+
+Outcome: drone. Running variable: x.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P&gt;|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional |   .6254     .08381   7.4626   0.000    .461149      .789659
+            Robust |     -          -     6.7351   0.000    .460029      .837667
+--------------------------------------------------------------------------------</code></pre>
+</details>
+<details class="out fold"><summary>不用套件也能算（手算版，跟 <a href="iv.html">IV 頁</a>同一個指令）</summary>
+<div class="fold-body">
+<p>頻寬自己定 0.5，用三角形權重跑 2SLS，工具是「有沒有資格」<code>elig</code>，控制變數是兩邊的斜率 <code>x</code> 和 <code>xr</code>。這就是「fuzzy RD ＝ 斷點上的 IV」。</p>
+<pre><code>. ivregress 2sls inc x xr (drone = elig) [aw=w], vce(robust)
+(sum of wgt is   3.3890e+02)
+
+Instrumental variables (2SLS) regression          Number of obs   =        649
+                                                  Wald chi2(3)    =     216.59
+                                                  Prob &gt; chi2     =     0.0000
+                                                  R-squared       =     0.3954
+                                                  Root MSE        =     1.4681
+
+------------------------------------------------------------------------------
+             |               Robust
+         inc |      Coef.   Std. Err.      z    P&gt;|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+       drone |   1.974672   .4333457     4.56   0.000      1.12533    2.824014
+           x |    1.26022   .6723494     1.87   0.061    -.0575609       2.578
+          xr |    .164584   1.059155     0.16   0.877    -1.911321    2.240489
+       _cons |   5.967057   .1972285    30.25   0.000     5.580496    6.353617
+------------------------------------------------------------------------------
+Instrumented:  drone
+Instruments:   x xr elig</code></pre>
+<p>樣本數 649 戶，<code>drone</code> 係數 1.975 萬，顯著。缺點是頻寬要自己定，也沒有 <code>rdrobust</code> 的偏差修正，所以正式報告還是用 <code>rdrobust</code>。</p>
+</div>
+</details>
+<div class="key">fuzzy 的表看兩格，上面看「有沒有讓人去買」，下面看「買了效果多大」。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 16</b><p>研究集滿 30 點送公仔，原本用 25 到 35 點的人來比，後來改成只看 28 到 32 點。真正用到的人數（<code>Eff. Number of obs</code>）會變多還是變少？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>變少。頻寬縮窄，用到的人就變少。</p></div>
+  </details>
+</div>
+<h3>讀輸出 5：穩健性（⑤）</h3>
+<h4>換頻寬</h4>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>頻寬</th><th>樣本數（左／右）</th><th>買了無人機的效果</th><th>p 值（Robust）</th></tr></thead>
+    <tbody>
+      <tr><td>0.103（一半）</td><td>62／78</td><td style="white-space:nowrap">1.70 萬</td><td>0.106，不顯著</td></tr>
+      <tr><td><strong>0.205（Stata 挑的）</strong></td><td><strong>129／152</strong></td><td style="white-space:nowrap"><strong>1.80 萬</strong></td><td><strong>0.017 ✅</strong></td></tr>
+      <tr><td>0.410（兩倍）</td><td>296／260</td><td style="white-space:nowrap">1.94 萬</td><td>0.027 ✅</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><strong>頻寬一半的時候不顯著，是不是代表沒效果？</strong>不是，要看兩件事：</p>
+<ul>
+  <li><strong>係數</strong>：三個都在 1.7 到 1.9 萬之間，差不多，結果是穩的 ✅</li>
+  <li><strong>樣本數</strong>：頻寬一半只剩 140 戶，人少就比較不準，p 值自然變大。</li>
+</ul>
+<p>寫報告時要老實寫「頻寬一半時方向和大小相近，但不顯著」，不能藏起來。</p>
+<h4>假斷點</h4>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>斷點</th><th>樣本數（左／右）</th><th>收入跳多少</th><th>p 值（Robust）</th></tr></thead>
+    <tbody>
+      <tr><td>1.5 公頃（假）</td><td>121／143</td><td style="white-space:nowrap">0.06 萬</td><td>0.962，沒跳 ✅</td></tr>
+      <tr><td><strong>2 公頃（真的）</strong></td><td><strong>173／195</strong></td><td style="white-space:nowrap"><strong>1.11 萬</strong></td><td><strong>0.031，有跳 ✅</strong></td></tr>
+      <tr><td>2.5 公頃（假）</td><td>42／32</td><td style="white-space:nowrap">1.26 萬</td><td>0.279，不顯著 ✅</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>2.5 公頃的係數 1.26 看起來很大，但附近只有 74 戶，誤差也很大，所以不能說真的有跳。反過來說，這一格因為人太少，能提供的證據也比較弱；1.5 公頃那格人比較多，更有說服力。</p>
+<p><strong>不顯著，不等於沒效果。</strong>用猜拳想（教學用假設例子）：朋友說他很會猜拳，贏的比例都是 7 成。</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>比了幾場</th><th>贏幾場</th><th>p 值</th><th>你信他很會猜拳嗎</th></tr></thead>
+    <tbody>
+      <tr><td>10 場</td><td>7 場</td><td>0.34</td><td>不確定，可能只是運氣好</td></tr>
+      <tr><td>100 場</td><td>70 場</td><td>小於 0.001</td><td>信，運氣很難好成這樣</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>他的實力都是 7 成，沒有變；差別只在場數太少的時候，看不出是實力還是運氣。</p>
+<details class="out"><summary>換頻寬、假斷點的完整輸出</summary>
+<pre><code>. rdrobust inc x, c(0) fuzzy(drone) h(`h1')
+
+Fuzzy RD estimates using local polynomial regression.
+
+      Cutoff c = 0 | Left of c  Right of c            Number of obs =       1000
+-------------------+----------------------            BW type       =     Manual
+     Number of obs |       625         375            Kernel        = Triangular
+Eff. Number of obs |        62          78            VCE method    =         NN
+    Order est. (p) |         1           1
+    Order bias (q) |         2           2
+       BW est. (h) |     0.103       0.103
+       BW bias (b) |     0.103       0.103
+         rho (h/b) |     1.000       1.000
+
+First-stage estimates. Outcome: drone. Running variable: x.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P&gt;|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional |  .75062     .11161   6.7254   0.000    .531867      .969367
+            Robust |     -          -     5.0984   0.000    .450279      1.01268
+--------------------------------------------------------------------------------
+
+Treatment effect estimates. Outcome: inc. Running variable: x. Treatment Status: drone.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P&gt;|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional |  1.7012     .74424   2.2859   0.022     .24256      3.15993
+            Robust |     -          -     1.6169   0.106   -.366515      3.82165
+--------------------------------------------------------------------------------
+
+. rdrobust inc x, c(0) fuzzy(drone) h(`h2')
+
+Fuzzy RD estimates using local polynomial regression.
+
+      Cutoff c = 0 | Left of c  Right of c            Number of obs =       1000
+-------------------+----------------------            BW type       =     Manual
+     Number of obs |       625         375            Kernel        = Triangular
+Eff. Number of obs |       296         260            VCE method    =         NN
+    Order est. (p) |         1           1
+    Order bias (q) |         2           2
+       BW est. (h) |     0.410       0.410
+       BW bias (b) |     0.410       0.410
+         rho (h/b) |     1.000       1.000
+
+First-stage estimates. Outcome: drone. Running variable: x.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P&gt;|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional |  .58702     .07112   8.2544   0.000    .447632        .7264
+            Robust |     -          -     6.8722   0.000     .46075      .828427
+--------------------------------------------------------------------------------
+
+Treatment effect estimates. Outcome: inc. Running variable: x. Treatment Status: drone.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P&gt;|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional |  1.9421     .49937   3.8892   0.000    .963387      2.92089
+            Robust |     -          -     2.2085   0.027    .183642      3.08004
+--------------------------------------------------------------------------------
+
+. rdrobust inc x if x &lt; 0, c(-0.5)
+
+Sharp RD estimates using local polynomial regression.
+
+    Cutoff c = -.5 | Left of c  Right of c            Number of obs =        625
+-------------------+----------------------            BW type       =      mserd
+     Number of obs |       268         357            Kernel        = Triangular
+Eff. Number of obs |       121         143            VCE method    =         NN
+    Order est. (p) |         1           1
+    Order bias (q) |         2           2
+       BW est. (h) |     0.190       0.190
+       BW bias (b) |     0.303       0.303
+         rho (h/b) |     0.627       0.627
+
+Outcome: inc. Running variable: x.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P&gt;|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional |  .05755     .47803   0.1204   0.904   -.879369      .994472
+            Robust |     -          -     0.0477   0.962   -1.11723      1.17302
+--------------------------------------------------------------------------------
+
+. rdrobust inc x if x &gt;= 0, c(0.5)
+
+Sharp RD estimates using local polynomial regression.
+
+     Cutoff c = .5 | Left of c  Right of c            Number of obs =        375
+-------------------+----------------------            BW type       =      mserd
+     Number of obs |       300          75            Kernel        = Triangular
+Eff. Number of obs |        42          32            VCE method    =         NN
+    Order est. (p) |         1           1
+    Order bias (q) |         2           2
+       BW est. (h) |     0.097       0.097
+       BW bias (b) |     0.186       0.186
+         rho (h/b) |     0.521       0.521
+
+Outcome: inc. Running variable: x.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P&gt;|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional |  1.2616     1.2394   1.0179   0.309   -1.16765      3.69083
+            Robust |     -          -     1.0816   0.279    -1.3345      4.62137
+--------------------------------------------------------------------------------</code></pre>
+</details>
+<h4>p 值什麼時候要大、什麼時候要小？</h4>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>在檢查什麼</th><th>希望 p 值</th></tr></thead>
+    <tbody>
+      <tr><td>② 有沒有人擠過斷點</td><td>大</td></tr>
+      <tr><td>③ 兩邊像不像</td><td>大</td></tr>
+      <tr><td>④ 補助有沒有效果</td><td>小</td></tr>
+      <tr><td>⑤ 假斷點有沒有跳</td><td>大</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>只有「找效果」的時候希望它小，其他檢查都希望「沒事」。</p>
+<div class="key">係數告訴你「效果多大」，p 值告訴你「有多確定」。不顯著是「還不確定」，不是「沒效果」。</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 17</b><p>送公仔的研究，原本估出來「一個月多來 3 次」，p 值 0.02。把範圍縮窄以後，變成「多來 2.9 次」，p 值 0.11。公仔的效果消失了嗎？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>沒有。效果差不多（3 次變 2.9 次），只是用到的人變少，比較不確定。真的消失會長得像「3 次變 0.1 次」。</p></div>
+  </details>
+</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 18</b><p>飲料店推出新口味。問 500 個人，評分平均多 0.5 顆星，p 值 0.01。隔天只問 20 個人，一樣多 0.5 顆星，p 值卻是 0.30。為什麼第二天不顯著？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>只問 20 個人，人太少，還不能確定。效果都是 0.5 顆星，新口味沒有變難喝。</p></div>
+  </details>
+</div>
+</section>
+
+<!-- ============ 常見誤會 ============ -->
+<section class="stage" id="myth">
+<span class="stage-tag">常見誤會</span>
+<h2>五個常見誤會</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>❌ 常見誤會</th><th>✅ 其實是</th></tr></thead>
+    <tbody>
+      <tr><td>RDD 是拿全部的人來比</td><td>只比斷點附近的人。1,000 戶農家，<code>rdrobust</code> 估效果時只用到 281 戶</td></tr>
+      <tr><td>用很彎的線套住全部資料，線越貼越好</td><td>只看附近，兩邊各畫一條直線就好（局部線性）。很彎的線在斷點那裡容易亂甩，會甩出假的跳</td></tr>
+      <tr><td>算出來的效果適用所有人</td><td>只代表剛好在斷點上的人。2 公頃農家的效果，不能直接套到 10 公頃的大農</td></tr>
+      <tr><td>不顯著就是沒效果</td><td>先看係數和人數，可能只是人太少。頻寬一半剩 140 戶，效果還是 1.70 萬，只是比較不確定</td></tr>
+      <tr><td>假斷點也跳，代表結果更可信</td><td>假斷點不該跳，跳了代表資料會亂跳，真斷點的跳要打折扣</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 19</b><p>演唱會排隊，前 1,000 名可以進搖滾區。想知道「進搖滾區」會不會讓人多買周邊，用 RDD 應該比第 1 名和第 2,000 名，還是第 990 名和第 1,010 名？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>第 990 名和第 1,010 名。他們只差一點點，一個進得去、一個進不去，比起來才公平。第 1 名可能是超級鐵粉，本來就會買很多周邊。</p></div>
+  </details>
+</div>
+<div class="quiz">
+  <div class="q"><b>動動腦 20</b><p>一樣是演唱會。甲只看第 1,000 名附近的人，兩邊各畫一條直線；乙用全部的人，畫一條彎來彎去的線，盡量穿過每一個點。誰的做法比較好？</p></div>
+  <details><summary>想好了，看答案</summary>
+    <div class="a"><p>甲。只看斷點附近、兩邊各畫一條直線，就是局部線性。乙的線會被離斷點很遠的人牽著走，在第 1,000 名那裡容易亂甩，甩出假的跳。</p></div>
+  </details>
+</div>
+</section>
+
+<!-- ============ 總整理 ============ -->
+<section class="stage" id="sum">
+<span class="stage-tag">總整理</span>
+<h2>一次看完</h2>
+<div class="table-wrap wide">
+  <table>
+    <thead><tr><th>步驟</th><th>要做什麼</th><th>希望看到</th><th>無人機補助的結果</th><th>Stata</th></tr></thead>
+    <tbody>
+      <tr><td>① 先畫圖</td><td>看線在斷點有沒有斷開</td><td>斷點上有跳、別的地方沒亂跳</td><td>收入約 6.2 萬跳到 7.2 萬</td><td><code>rdplot y x, c(0)</code></td></tr>
+      <tr><td>② 密度檢定</td><td>有沒有人擠過斷點</td><td>p 值大</td><td>p ＝ 0.957 ✅</td><td><code>rddensity x, c(0)</code></td></tr>
+      <tr><td>③ 兩邊像不像</td><td>共變數在斷點有沒有跳</td><td>p 值大</td><td>p ＝ 0.876、0.522、0.972 ✅</td><td><code>rdrobust 共變數 x, c(0)</code></td></tr>
+      <tr><td>④ 估計</td><td>結果的跳 ÷ 處理比例的跳</td><td>p 值小</td><td>1.80 萬，p ＝ 0.017 ✅</td><td><code>rdrobust y x, c(0) fuzzy(d)</code></td></tr>
+      <tr><td>⑤ 穩健性</td><td>換頻寬、假斷點</td><td>係數差不多、假斷點不跳</td><td>1.70、1.80、1.94 萬；假斷點都不顯著 ✅</td><td><code>h()</code>、換 <code>c()</code></td></tr>
+    </tbody>
+  </table>
+</div>
+<h4>三句話收尾</h4>
+<ol>
+  <li>RDD 在比誰：一條線把人分成兩邊，只差一點點的人幾乎一樣，所以線上的跳就是處理的效果。</li>
+  <li>什麼時候能信：沒有人故意擠過線，而且除了處理以外，其他條件在線上都沒有跳。</li>
+  <li>能說到哪裡：只能說斷點附近的人。如果過線的人不一定都有參加，就用 fuzzy，也就是斷點上的 IV。</li>
+</ol>
+<div class="key mn">線邊比一比，有跳才有戲；沒人偷擠線，結果才可以。</div>
+</section>
+
+<!-- ============ 補充 ============ -->
+<section class="stage" id="extra">
+<span class="stage-tag">補充</span>
+<h2>真實資料、延伸閱讀、四種方法怎麼選</h2>
+<h3>補充 1｜真實資料：美國參議院選舉，險勝的政黨下次會不會比較吃香？</h3>
+<div class="aside">
+<strong>這份資料的來頭</strong>
+<p>Cattaneo、Frandsen 和 Titiunik（2015）整理的美國參議院選舉，1914～2010 年，共 1,390 場。rdrobust 的作者群把它當練習資料附在套件裡。</p>
+</div>
+<ul>
+  <li>驅動變數 <code>margin</code>：民主黨這次贏對手幾個百分點，斷點 0（正的是贏、負的是輸）。</li>
+  <li>結果 <code>vote</code>：同一個席次下一次選舉，民主黨的得票率。</li>
+  <li>贏了就一定拿到席次，所以是 <strong>sharp</strong>，不用 <code>fuzzy()</code>。只贏一點點和只輸一點點，幾乎是運氣。</li>
+</ul>
+<p>先檢查：</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>檢查</th><th>樣本數（左／右）</th><th>p 值</th><th>過關嗎</th></tr></thead>
+    <tbody>
+      <tr><td>② 密度檢定 <code>rddensity margin, c(0)</code></td><td>408／460</td><td>0.381</td><td>✅ 看不出有人操弄勝負</td></tr>
+      <tr><td>③ 上一次的得票率 <code>rdrobust demvoteshlag1 margin, c(0)</code></td><td>398／364</td><td>0.238</td><td>✅ 兩邊本來差不多</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>再估計：</p>
+<details class="out"><summary>展開 Stata 輸出（參議院選舉）</summary>
+<pre><code>. rdrobust vote margin, c(0)
+
+Sharp RD estimates using local polynomial regression.
+
+      Cutoff c = 0 | Left of c  Right of c            Number of obs =       1297
+-------------------+----------------------            BW type       =      mserd
+     Number of obs |       595         702            Kernel        = Triangular
+Eff. Number of obs |       359         322            VCE method    =         NN
+    Order est. (p) |         1           1
+    Order bias (q) |         2           2
+       BW est. (h) |    17.708      17.708
+       BW bias (b) |    27.984      27.984
+         rho (h/b) |     0.633       0.633
+
+Outcome: vote. Running variable: margin.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P&gt;|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional |   7.416     1.4604   5.0782   0.000    4.55378      10.2783
+            Robust |     -          -     4.3095   0.000    4.09441      10.9255
+--------------------------------------------------------------------------------</code></pre>
+</details>
+<figure class="shot">
+  <img src="images/rdd_plot_senate.png" alt="美國參議院選舉：民主黨這次的勝差在 0 的地方，下一次得票率往上跳。" width="1259" height="916" decoding="sync">
+  <figcaption>橫軸是民主黨這次的勝差，直軸是下一次的得票率，線在 0 的地方往上跳了一截。</figcaption>
+</figure>
+<h4>怎麼讀</h4>
+<ul>
+  <li>樣本數：有下一次得票率的 1,297 場裡，用到勝差在 17.7 個百分點以內的 359 ＋ 322 ＝ 681 場。</li>
+  <li>係數：7.4。險勝比險敗的席次，下一次得票率高 7.4 個百分點。</li>
+  <li>顯著性：p 小於 0.001，很顯著。這就是「現任者優勢」。</li>
+</ul>
+<h3>補充 2｜延伸閱讀</h3>
+<ul>
+  <li>Asher &amp; Novosad（2020）：用村莊人口門檻做 fuzzy RD，看鄉村道路的影響；修路主要讓勞動力離開農業。</li>
+  <li>Chang（2013）：用台灣老農津貼做 RD，看農家的接班。</li>
+</ul>
+<h3>補充 3｜四種方法怎麼選</h3>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>你手上有什麼</th><th>用哪個方法</th></tr></thead>
+    <tbody>
+      <tr><td>有兩組、政策前後都有資料</td><td><a href="did-event-study.html">DiD、事件研究法</a></td></tr>
+      <tr><td>誰會參加，靠看得到的條件就能解釋</td><td><a href="psm.html">PSM</a></td></tr>
+      <tr><td>X 和 Y 互相影響，但找得到只推 X 的工具</td><td><a href="iv.html">IV</a></td></tr>
+      <tr><td>有一條清楚的門檻決定誰有、誰沒有</td><td>RDD</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<section class="refs" id="refs">
+<h2>參考資料</h2>
+<p class="refs-note">文中的電影院、美食 App 半顆星、雲霄飛車、敬老卡、外送免運、週年慶、植保無人機補助（rdd_farm）、超商公仔、猜拳、飲料新口味、演唱會都是教學用假設例子；論文的數字都來自下面列的文獻。第三關 ③ 的平衡表和三個互動元件的數字是用 Python 算的；第四關的輸出是用 Stata 16.0 跑的（rdrobust 用 2017 年 Stata Journal 版）。</p>
+<ol>
+  <li>Dell, Melissa (2010). The persistent effects of Peru's mining mita. <i>Econometrica</i>, Volume 78, Issue 6, pages 1863–1903.<span>第一關的故事和數字</span></li>
+  <li>Anderson, Michael, and Jeremy Magruder (2012). Learning from the crowd: Regression discontinuity estimates of the effects of an online review database. <i>The Economic Journal</i>, Volume 122, Issue 563, pages 957–989.<span>半顆星的真實研究</span></li>
+  <li>Gelman, Andrew, and Guido Imbens (2019). Why high-order polynomials should not be used in regression discontinuity designs. <i>Journal of Business &amp; Economic Statistics</i>, Volume 37, Issue 3, pages 447–456.<span>為什麼不用高次多項式</span></li>
+  <li>McCrary, Justin (2008). Manipulation of the running variable in the regression discontinuity design: A density test. <i>Journal of Econometrics</i>, Volume 142, Issue 2, pages 698–714.<span>密度檢定</span></li>
+  <li>Cattaneo, Matias D., Michael Jansson, and Xinwei Ma (2018). Manipulation testing based on density discontinuity. <i>The Stata Journal</i>, Volume 18, Issue 1, pages 234–261.<span><code>rddensity</code></span></li>
+  <li>Calonico, Sebastian, Matias D. Cattaneo, and Rocío Titiunik (2014). Robust nonparametric confidence intervals for regression-discontinuity designs. <i>Econometrica</i>, Volume 82, Issue 6, pages 2295–2326.<span>為什麼顯著性看 Robust 那列</span></li>
+  <li>Calonico, Sebastian, Matias D. Cattaneo, Max H. Farrell, and Rocío Titiunik (2017). rdrobust: Software for regression-discontinuity designs. <i>The Stata Journal</i>, Volume 17, Issue 2, pages 372–404.<span><code>rdrobust</code>、<code>rdplot</code>，第四關用的版本</span></li>
+  <li>Cattaneo, Matias D., Brigham R. Frandsen, and Rocío Titiunik (2015). Randomization inference in the regression discontinuity design: An application to party advantages in the U.S. Senate. <i>Journal of Causal Inference</i>, Volume 3, Issue 1, pages 1–24.<span>補充 1 的參議院資料</span></li>
+  <li>Imbens, Guido W., and Joshua D. Angrist (1994). Identification and estimation of local average treatment effects. <i>Econometrica</i>, Volume 62, Issue 2, pages 467–475.<span>LATE</span></li>
+  <li>Asher, Sam, and Paul Novosad (2020). Rural roads and local economic development. <i>American Economic Review</i>, Volume 110, Issue 3, pages 797–823.<span>延伸閱讀</span></li>
+  <li>Chang, Hung-Hao (2013). Old farmer pension program and farm succession: Evidence from a population-based survey of farm households in Taiwan. <i>American Journal of Agricultural Economics</i>, Volume 95, Issue 4, pages 976–991.<span>延伸閱讀</span></li>
+</ol>
+</section>
+
+  <nav class="pager" aria-label="上一頁／下一頁">
+    <a class="prev" href="iv.html" rel="prev">← 上一頁：工具變數 IV</a>
+  </nav>
+
+  <footer><a href="index.html">← 回學習筆記</a> · © 2026 · Built with GitHub Pages</footer>
+
+<script data-goatcounter="https://crab.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

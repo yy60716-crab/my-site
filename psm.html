@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>傾向分數配對（PSM）</title>
+<meta name="description" content="用德國農場和讀書會學傾向分數配對（PSM）：四關教學、3 個互動元件、20 題動動腦、Stata 16 實作">
+<style>
+  :root{
+    color-scheme:light only;
+    --paper:#faf8f4;
+    --surface:#fff;
+    --ink:#2d2a26;
+    --muted:#6f685d;
+    --faint:#9a9284;
+    --line:#ece7de;
+    --line-2:#ddd6ca;
+    --study:#f0f5f2;
+    --study-line:#dde9e2;
+    --study-ink:#3d6b52;
+    --key:#fdf6e6;
+    --key-line:#efdfb8;
+    --code-bg:#2f2b27;
+    --code-ink:#f1ece4;
+  }
+  html{background:var(--paper);}
+  *{box-sizing:border-box;}
+  body{
+    font-family:"Microsoft JhengHei","微軟正黑體",system-ui,sans-serif;
+    max-width:820px;margin:0 auto;padding:40px 16px 56px;
+    color:var(--ink);background:var(--paper);line-height:1.8;font-size:16px;
+  }
+  @media (min-width:600px){ body{padding:56px 24px;} }
+  a{color:var(--study-ink);}
+  .back{display:inline-block;font-size:14px;color:var(--faint);text-decoration:none;margin-bottom:28px;}
+  .back:hover{color:var(--ink);}
+  header{margin-bottom:36px;}
+  .eyebrow{font-size:13px;color:var(--study-ink);letter-spacing:.05em;margin:0 0 6px;}
+  h1{font-size:30px;line-height:1.35;margin:0 0 10px;text-wrap:balance;}
+  .sub{color:var(--muted);font-size:16px;margin:0;}
+
+  nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:48px;}
+  nav.toc strong{font-size:14px;color:var(--faint);font-weight:600;}
+  nav.toc ol{margin:6px 0 0;padding-left:1.4em;}
+  nav.toc a{text-decoration:none;}
+  nav.toc a:hover{text-decoration:underline;}
+
+  section.stage{margin-bottom:64px;scroll-margin-top:24px;}
+  .stage-tag{display:inline-block;font-size:12px;font-weight:600;color:var(--study-ink);
+    background:var(--study);border:1px solid var(--study-line);border-radius:20px;padding:1px 10px;margin-bottom:8px;}
+  h2{font-size:24px;line-height:1.4;margin:0 0 20px;text-wrap:balance;}
+  h3{font-size:18px;margin:32px 0 8px;}
+  h4{font-size:16px;margin:24px 0 6px;color:var(--muted);}
+  p{margin:0 0 14px;}
+  ul,ol{margin:0 0 14px;padding-left:1.4em;}
+  li{margin-bottom:4px;}
+
+  .table-wrap{overflow-x:auto;margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;}
+  th,td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#f6f3ed;font-weight:600;white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  td.hl{background:var(--key);font-weight:600;}
+  #sum td:first-child{white-space:nowrap;font-weight:600;}
+  .note{font-size:13px;color:var(--faint);margin-top:-10px;}
+
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:14px 16px;
+    overflow-x:auto;font-size:14px;line-height:1.7;margin:14px 0 18px;}
+  code{font-family:"Cascadia Mono",Consolas,ui-monospace,monospace;}
+  :not(pre)>code{background:#f1ede5;border-radius:5px;padding:.1em .4em;font-size:.9em;}
+  pre .c{color:#a9a193;}
+
+  .key{background:var(--key);border:1px solid var(--key-line);border-radius:12px;padding:14px 18px;margin:20px 0;font-weight:600;}
+  .key::before{content:"📌 一句話重點";display:block;font-size:13px;color:#9b7a2e;font-weight:600;margin-bottom:2px;}
+  .aside{background:var(--study);border:1px solid var(--study-line);border-radius:12px;padding:14px 18px;margin:16px 0 20px;}
+  .aside > strong:first-child{display:block;margin-bottom:4px;}
+  .aside p:last-child{margin-bottom:0;}
+
+  .cutline{margin:14px 0 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px 6px;}
+  .cutline svg{display:block;width:100%;height:auto;}
+  .cutline text{font-family:inherit;}
+  .cutline .cut{font-size:14px;font-weight:600;fill:#2d2a26;}
+  .cutline .bd{font-size:15px;font-weight:600;fill:#2d2a26;}
+  .cutline .ax{font-size:13px;fill:#8a8378;}
+  #sum .table-wrap.wide{width:min(1080px,calc(100vw - 32px));margin-left:calc(50% - min(540px,50vw - 16px));}
+  #sum .table-wrap.wide code{white-space:nowrap;}
+  .term{margin:-10px 0 18px;color:var(--muted);font-size:15px;}
+  .term b{color:var(--ink);}
+  .pat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0 8px;}
+  .pat{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;}
+  .pat svg{display:block;width:100%;height:auto;}
+  .pat svg text.t{font-family:inherit;font-size:9px;fill:#9a9284;}
+  .pat .z{stroke:#ddd6ca;stroke-width:1;}
+  .pat .ev{stroke:#C07A2C;stroke-width:1.2;stroke-dasharray:4 3;}
+  .pat .ci{stroke:#4E6E86;stroke-width:1.8;opacity:.4;}
+  .pat .pt{fill:#4E6E86;}
+  .pat figcaption b{display:block;font-size:14px;margin-top:4px;}
+  .pat figcaption span{display:block;font-size:13px;color:var(--muted);line-height:1.5;}
+  .pat.ok .pt{fill:#4F7A61;} .pat.ok .ci{stroke:#4F7A61;}
+  .pat.warn .pt{fill:#C07A2C;} .pat.warn .ci{stroke:#C07A2C;}
+  .pat.bad .pt{fill:#A8452F;} .pat.bad .ci{stroke:#A8452F;}
+  .pat.mute .pt{fill:#8a8378;} .pat.mute .ci{stroke:#8a8378;}
+  .play-h{font-size:18px;margin:34px 0 4px;}
+  .play-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:12px 0 8px;}
+  .play-grid .playcard{margin:0;height:100%;display:flex;flex-direction:column;}
+  .play-grid .pc-tag{align-self:flex-start;}
+  .play-grid .pc-go{margin-top:auto;padding-top:14px;}
+  .playcard{display:block;text-decoration:none;color:inherit;background:var(--study);
+    border:1px solid var(--study-line);border-radius:16px;padding:20px 22px;margin:28px 0 8px;
+    transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;}
+  .playcard:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.07);border-color:#c3ddce;}
+  .pc-tag{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:var(--study-ink);
+    border-radius:20px;padding:2px 11px;margin-bottom:10px;}
+  .pc-title{display:block;font-size:20px;font-weight:700;line-height:1.35;}
+  .pc-desc{display:block;font-size:15px;color:var(--muted);margin-top:6px;}
+  .pc-list{display:block;font-size:14px;color:var(--faint);margin-top:8px;}
+  .pc-go{display:inline-block;margin-top:14px;font-size:15px;font-weight:600;color:var(--study-ink);}
+  .widget{margin:18px 0 22px;}
+  .widget-hint{font-size:14px;color:var(--muted);margin:0 0 8px;}
+
+  .quiz{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--study-ink);
+    border-radius:12px;margin:22px 0;overflow:hidden;}
+  .quiz .q{padding:14px 18px 4px;}
+  .quiz .q b{display:block;font-size:13px;color:var(--study-ink);margin-bottom:2px;}
+  .quiz .q p{margin:0;}
+  .quiz summary{cursor:pointer;list-style:none;padding:8px 18px 14px;font-size:15px;color:var(--study-ink);font-weight:600;}
+  .quiz summary::-webkit-details-marker{display:none;}
+  .quiz summary::before{content:"▸ ";}
+  .quiz details[open] summary::before{content:"▾ ";}
+  .quiz summary:focus-visible{outline:2px solid var(--study-ink);outline-offset:-2px;}
+  .quiz .a{padding:12px 18px 14px;border-top:1px dashed var(--line-2);background:#fbfaf7;}
+  .quiz .a p:last-child{margin-bottom:0;}
+
+  .refs{border-top:1px solid var(--line);padding-top:28px;margin-top:8px;scroll-margin-top:24px;}
+  .refs h2{font-size:18px;margin-bottom:8px;}
+  .refs-note{font-size:14px;color:var(--muted);}
+  .refs ol{font-size:14px;line-height:1.7;color:var(--muted);padding-left:1.6em;}
+  .refs li{margin-bottom:10px;}
+  .refs li span{display:block;font-size:12.5px;color:var(--faint);}
+  .refs li span::before{content:"→ ";}
+  footer{margin-top:60px;color:#b0a898;font-size:13px;text-align:center;}
+  footer a{color:inherit;}
+
+  pre{white-space:pre;background:#f6f3ed;color:var(--ink);border:1px solid var(--line-2);}
+  .dl{background:var(--study);border:1px solid var(--study-line);border-radius:10px;padding:8px 16px;text-decoration:none;}
+  .dl:hover{border-color:#c3ddce;}
+  details.out{background:var(--surface);border:1px solid var(--line-2);border-radius:12px;margin:14px 0 18px;}
+  details.out summary{cursor:pointer;list-style:none;padding:10px 16px;font-size:15px;font-weight:600;color:var(--study-ink);}
+  details.out summary::-webkit-details-marker{display:none;}
+  details.out summary::before{content:"▸ ";}
+  details.out[open] summary::before{content:"▾ ";}
+  details.out summary:focus-visible{outline:2px solid var(--study-ink);outline-offset:-2px;border-radius:12px;}
+  details.out pre{margin:0 10px 10px;}
+  details.out .shot{margin:0 10px 10px;}
+  pre .w2{display:inline-block;width:2ch;text-align:center;}
+  .shot{margin:14px 0 18px;}
+  .shot img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#fff;}
+  .dl{display:inline-block;margin:0 0 18px;font-weight:600;}
+  .formula{background:var(--surface);border:1px solid var(--line-2);border-radius:12px;padding:14px 16px;margin:14px 0 10px;overflow-x:auto;position:relative;}
+  .formula math{font-size:1.3em;}
+  .formula .f-tag{position:absolute;top:8px;left:12px;font-size:12px;color:var(--study-ink);background:var(--study);border-radius:999px;padding:0 8px;}
+  .formula mtd{padding:4px 2px;}
+  .formula math + math{margin-top:8px;}
+  .f-legend,.f-note{font-size:15px;color:var(--muted);}
+.formula mi.bar{border-top:.09em solid currentColor;padding-top:.06em}
+  .pager{display:flex;gap:12px;margin:48px 0 0;}
+  .pager a{flex:0 1 calc(50% - 6px);display:flex;align-items:center;min-height:52px;padding:10px 18px;background:var(--study);border:1px solid var(--study-line);border-radius:12px;text-decoration:none;font-size:15px;font-weight:600;line-height:1.5;}
+  .pager a:hover{border-color:#c3ddce;}
+  .pager a:focus-visible{outline:2px solid var(--study-ink);outline-offset:2px;}
+  .pager .next{margin-left:auto;justify-content:flex-end;text-align:right;}
+  @media (max-width:560px){ .pager{flex-direction:column;} .pager a{flex:none;width:100%;} }
+  .pager + footer{margin-top:36px;}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+  <a class="back" href="index.html">← 回學習筆記</a>
+
+  <header>
+    <p class="eyebrow">計量分析方法</p>
+    <h1>用德國農場和讀書會學傾向分數配對（PSM）</h1>
+    <p class="sub">四關：為什麼不能直接比、五個核心觀念、12 戶農家手算六個步驟、Stata 實作。第三、四關有互動元件，每關都有先想再點開的動動腦。</p>
+  </header>
+
+  <nav class="toc" aria-label="目錄">
+    <strong>目錄</strong>
+    <ol>
+      <li><a href="#s1">第一關｜經典案例：德國的農業環境補助，真的讓農場少用化肥嗎？</a></li>
+      <li><a href="#s2">第二關｜核心觀念：五個一定要懂的詞</a></li>
+      <li><a href="#s3">第三關｜六個步驟：12 戶農家從頭跑一次</a></li>
+      <li><a href="#s4">第四關｜Stata 實作</a></li>
+      <li><a href="#myth">常見誤會</a></li>
+      <li><a href="#sum">總整理</a></li>
+      <li><a href="#extra">補充｜共同支撐、Dehejia 和 Wahba、cattaneo2、下一站 IV</a></li>
+      <li><a href="#refs">參考資料</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============ 第一關 ============ -->
+  <section class="stage" id="s1">
+    <span class="stage-tag">第一關</span>
+    <h2>經典案例：德國的農業環境補助，真的讓農場少用化肥嗎？</h2>
+    <p class="term"><b>PSM</b> = <i>Propensity Score Matching</i>（傾向分數配對）</p>
+
+    <div class="aside">
+      <strong>這個案例的來頭</strong>
+      <p>Pufahl 和 Weiss（2009）研究德國的「農業環境補助」：農民自願簽 5 年的約，答應用比較環保的方式種田（少用化肥、農藥，牛不要養太密），政府就照面積給錢，補貼少賺的部分。他們用 16,333 家德國農場 2000 到 2005 年的資料，問一個很直接的問題：補助真的讓農場少用化肥、農藥了嗎？</p>
+    </div>
+
+    <h3>為什麼不能直接比？</h3>
+    <p>最直覺的做法，是拿「有參加」跟「沒參加」的農場直接比。問題是，要不要參加是農民自己決定的。補助開始前（2000 年）就看得出兩組不一樣：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>農場數</th><th>其中在南部</th></tr></thead>
+        <tbody>
+          <tr><td>後來 5 年都有參加</td><td>9,138</td><td>7,505（約 82%）</td></tr>
+          <tr><td>5 年都沒參加</td><td>7,195</td><td>581（約 8%）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>南部多是小規模、自然條件比較差的農場，北部多是大規模、集約的畜牧和種植。直接比，很大一部分其實是在比「南部農場 vs 其他地區的農場」，不是「有補助 vs 沒補助」。論文也提到，大部分方案只看你符不符合條件，不看你有沒有改變做法，本來就符合條件的農場，不用改就能直接領錢。</p>
+
+    <h3>生活版：讀書會（教學用假設例子）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>期末平均</th></tr></thead>
+        <tbody>
+          <tr><td>有參加讀書會</td><td>80 分</td></tr>
+          <tr><td>沒參加</td><td>65 分</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>讀書會讓人多 15 分嗎？先別急。會主動參加的同學，通常本來就比較認真。假設他們就算沒參加，也會考 75 分：</p>
+<pre><code>直接比：           80 − 65 = 15 分
+讀書會真正的效果：  80 − 75 =  5 分
+本來就比較認真：    75 − 65 = 10 分 ← 這塊叫「選擇偏誤」</code></pre>
+    <p>麻煩的是，這個 75 分永遠看不到：有參加的人，我們不可能再看他「沒參加的話」會考幾分。<strong>PSM 的任務，就是去找一群「跟他們很像、但沒參加」的同學，來代替這個看不到的 75 分。</strong></p>
+    <p>偏誤不一定都是算大：如果去參加的多半是成績比較差、想救分數的同學，直接比反而會把效果算小。往哪邊歪，要看是誰比較會去參加。</p>
+
+    <div class="key">會自己報名的人，本來就跟沒報名的人不一樣；直接比，會把「本來就不一樣」也算成效果。</div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 1</b><p>健身房廣告說：「我們的會員平均比非會員瘦 5 公斤，健身超有效！」健身房真正的效果，會比 5 公斤多還是少？為什麼？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>少。本來就有在運動的人自己也會瘦，這部分是選擇偏誤（例如本來就會瘦 3 公斤，真正的效果只有 5 − 3 ＝ 2 公斤）。</p></div>
+      </details>
+    </div>
+
+    <h3>論文怎麼做：先配對，再比變化</h3>
+    <p>幫每一家有參加的農場，找一家「補助開始前條件很像、但沒參加」的農場配成一對，再比兩邊 2000 → 2005 年各自變了多少（後半段就是 DiD）。「條件很像」怎麼量？他們把 30 幾個條件壓成一個分數，這就是第二關的傾向分數。</p>
+    <p>配對完，南部的比例變成：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>農場數</th><th>其中在南部</th></tr></thead>
+        <tbody>
+          <tr><td>有參加（配對到的）</td><td>1,807</td><td>451（約 25%）</td></tr>
+          <tr><td>沒參加（配對到的）</td><td>1,807</td><td>463（約 26%）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>82% vs 8% 變成 25% vs 26%，兩組終於像了。</p>
+
+    <p><strong>結果</strong>（論文用對數差，讀起來約等於 %）</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>2000 → 2005</th><th>有參加</th><th>配對到的沒參加</th><th>效果</th></tr></thead>
+        <tbody>
+          <tr><td>化肥支出（每公頃）</td><td>+3.7%</td><td>+13.1%</td><td class="hl">−9.4%</td></tr>
+          <tr><td>農藥支出（每公頃）</td><td>−2.5%</td><td>+2.2%</td><td class="hl">−4.7%</td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre><code>化肥的效果 ＝ 有參加的變化 − 沒參加的變化
+          ＝ 3.7% − 13.1%
+          ＝ −9.4%</code></pre>
+    <p>為什麼要減掉沒參加那組的變化？那段時間化肥價格漲了約 15%，大家都花更多錢買化肥；減掉之後，剩下的才是補助的效果（DiD 的老招）。</p>
+
+    <p><strong>如果不配對呢？</strong> 一樣比 2000 → 2005 的變化，只是直接拿全部沒參加的農場來比：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>效果</th><th>不配對</th><th>配對後</th></tr></thead>
+        <tbody>
+          <tr><td>銷售額</td><td>+5.6%</td><td>+2.5%</td></tr>
+          <tr><td>化肥支出（每公頃）</td><td>+2.7%</td><td>−9.4%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>銷售額的效果被算成約 2.2 倍（2008 年的研討會版本也寫 2.2 倍）；化肥更誇張，看起來像「參加補助反而多用化肥」，方向整個反了。</p>
+
+    <div class="key">先找「條件很像」的對手再比，結果才可信；不配對，數字可能被放大，甚至連方向都反過來。</div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 2</b><p>你薪水漲 3%，條件跟你很像的同事漲 10%。可以說「我的薪水少了 7%」嗎？怎麼說才對？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>不行，要說「我比同事少漲了 7%」。效果是跟「沒參加的話」比，不是自己前後比。德國的表也是這樣：參加的農場化肥支出自己 +3.7%，配對的 +13.1%，效果是 −9.4%。</p></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ 第二關 ============ -->
+  <section class="stage" id="s2">
+    <span class="stage-tag">第二關</span>
+    <h2>核心觀念：五個一定要懂的詞</h2>
+    <p>第一關的麻煩有名字，叫<strong>選擇偏誤</strong>：會參加的人，本來就跟沒參加的人不一樣。<br>PSM 用下面五個觀念來處理它。</p>
+
+    <h3>① 傾向分數：看條件，會參加的機率</h3>
+    <p>比喻：降雨機率。氣象局把溫度、濕度、氣壓、風向一堆條件，壓成一個「會下雨的機率」。傾向分數也是：把讀書時間、上次成績這些條件，壓成一個「會參加讀書會的機率」。</p>
+    <p>怎麼算？就是 logit，同一台機器，只是把「會不會及格」換成「會不會參加」：</p>
+<pre><code>logit：讀書時間             → 及格的機率
+PSM：  讀書時間、上次成績   → 參加的機率 ＝ 傾向分數</code></pre>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mrow><mi>e</mi><mo>(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>)</mo><mo>=</mo><mrow><mi>P</mi><mo>(</mo><msub><mi>D</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>|</mo><msub><mi>X</mi><mi>i</mi></msub><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mrow><mi>exp</mi><mo>(</mo><msub><mi>X</mi><mi>i</mi></msub><mi>β</mi><mo>)</mo></mrow></mrow><mrow><mrow><mn>1</mn><mo>+</mo><mi>exp</mi><mo>(</mo><msub><mi>X</mi><mi>i</mi></msub><mi>β</mi><mo>)</mo></mrow></mrow></mfrac></mrow></math></div>
+<ul class="f-legend">
+  <li><i>D</i><sub><i>i</i></sub>＝第 <i>i</i> 個人有沒有參加（1＝有、0＝沒有）；<i>X</i><sub><i>i</i></sub>＝他的條件（讀書時間、上次成績……）。</li>
+  <li><i>e</i>(<i>X</i><sub><i>i</i></sub>) 就是傾向分數：條件是 <i>X</i><sub><i>i</i></sub> 的人，會參加的機率。</li>
+  <li>最右邊就是 logit：<i>β</i> 是 logit 估出來的係數；exp 包起來，答案一定落在 0 到 1 之間。</li>
+</ul>
+
+    <p>為什麼要壓成一個分數？條件一多，就找不到「每一項都一模一樣」的人。德國那篇放了 30 幾個條件（面積、草地比例、化肥支出、地區……），要找 30 幾項全都一樣的農場，根本不可能。壓成一個分數之後，只要找「分數接近」的就好。這個想法來自 Rosenbaum 和 Rubin（1983）。</p>
+    <p><strong>最關鍵的直覺</strong>：兩個人的傾向分數都是 0.75，代表照看得到的條件，他們都有 75% 的機會會參加。結果一個參加、一個沒參加，誰參加就有點像擲骰子決定的，比這兩個人就像在做一個小小的隨機實驗。</p>
+
+    <div class="key">傾向分數就是「看條件，會參加的機率」；分數接近、但一個有參加一個沒參加的人，就是最好的對照。</div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 3</b><p>小美（有參加，分數 0.80）、小華（沒參加，0.78）、小明（沒參加，0.10）、小強（有參加，0.80）。要幫小美找對照，該選誰？另外兩個為什麼不行？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>小華：分數接近、又沒參加，最像「小美如果沒參加」。小明分數差太多；小強也有參加，是「另一個小美」，回答不了「沒參加的話會怎樣」。</p></div>
+      </details>
+    </div>
+
+    <h3>② 條件獨立假設：看得到的條件就夠了嗎？</h3>
+    <p>上面的「擲骰子」有個前提：<strong>只靠看得到的條件，就能解釋誰會參加</strong>。這叫條件獨立假設（conditional independence assumption）。</p>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mrow><mo>(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>(</mo><mn>1</mn><mo>)</mo><mo>,</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>(</mo><mn>0</mn><mo>)</mo><mo>)</mo><mo>⊥</mo><msub><mi>D</mi><mi>i</mi></msub><mo>|</mo><msub><mi>X</mi><mi>i</mi></msub></mrow></math></div>
+<ul class="f-legend">
+  <li><i>Y</i><sub><i>i</i></sub>(1)＝參加的話會考幾分、<i>Y</i><sub><i>i</i></sub>(0)＝沒參加的話會考幾分（兩個永遠只看得到一個）。</li>
+  <li>⊥ 讀作「跟……沒有關係」；｜<i>X</i><sub><i>i</i></sub> 是「在條件一樣的人裡面」。</li>
+  <li>整句的意思：條件一樣的人裡面，誰去參加，跟他本來會考幾分沒有關係，就像擲骰子決定的。</li>
+</ul>
+
+    <p>破功的例子（教學用假設例子）：小美和小華的讀書時間、上次成績都很像，傾向分數接近。但小美會參加，其實是因為很想變強，而這件事資料裡沒有：</p>
+<pre><code>小美（有參加）期末：85 分
+小華（沒參加）期末：78 分
+相差 7 分 ＝ 讀書會的效果 4 分 ＋ 小美比較拼 3 分
+                                ↑ 資料裡沒有，配對扣不掉</code></pre>
+    <p>什麼樣的「看不到」才麻煩？要同時影響兩件事：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>看不到的條件</th><th>影響會不會參加？</th><th>影響成績？</th><th>會讓結果歪嗎？</th></tr></thead>
+        <tbody>
+          <tr><td>想不想變強</td><td>✔</td><td>✔</td><td>會 ⚠️</td></tr>
+          <tr><td>住得離讀書會教室近不近</td><td>✔</td><td>✘</td><td>不會</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>只影響參加、不影響成績的，就算看不到也沒關係，對成績來說它就像擲骰子。德國那篇最後也自己承認：參加和沒參加的農場，可能還有資料裡看不到的差異，配對處理不了。所以他們又加了一招 DiD，可以扣掉一部分看不到的差異（第三關 ⑥）。</p>
+
+    <div class="key">PSM 只能讓「看得到的條件」變一樣；同時影響參加和結果、又看不到的條件，它扣不掉。</div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 4</b><p>德國的例子：除了論文放的 30 幾個條件，還有什麼「看不到」的條件，會同時影響「會不會參加補助」和「化肥用量」？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>例如很在意環保、早就想轉有機的心意：它讓農民想參加，就算沒補助也會少用化肥，但資料裡沒有這一欄。（「是不是有機農場」本身看得到，可以放進分數一起配，前提是參加之前就已經是有機。）</p></div>
+      </details>
+    </div>
+
+    <h3>③ 共同支撐：找得到對手嗎？</h3>
+    <p><strong>共同支撐＝有參加的人，要找得到「分數差不多、但沒參加」的對手。</strong> 把全班照傾向分數分成五格（教學用假設例子）：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>傾向分數</th><th>0–0.2</th><th>0.2–0.4</th><th>0.4–0.6</th><th>0.6–0.8</th><th>0.8–1</th></tr></thead>
+        <tbody>
+          <tr><td>沒參加</td><td>12 人</td><td>8 人</td><td>5 人</td><td>3 人</td><td>0 人</td></tr>
+          <tr><td>有參加</td><td>0 人</td><td>2 人</td><td>5 人</td><td>8 人</td><td>6 人</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>0.8–1 那 6 個有參加的，沒參加的同學裡沒有人分數這麼高，<strong>找不到對手</strong>，只好丟掉。</li>
+      <li>0.2–0.8 兩組都有人，這段就叫<strong>共同支撐</strong>（兩組分數重疊的地方），配對只能在這裡做。</li>
+      <li>0–0.2 那 12 個沒參加的，沒有哪個有參加的人需要他們，用不到也沒關係。</li>
+    </ul>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mrow><mn>0</mn><mo>&lt;</mo><mrow><mi>P</mi><mo>(</mo><msub><mi>D</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>|</mo><msub><mi>X</mi><mi>i</mi></msub><mo>)</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow></math></div>
+<ul class="f-legend">
+  <li>每一種條件的人，都要有機會參加、也有機會不參加。</li>
+  <li>分數等於 1（一定會參加）的人，找不到「條件一樣、卻沒參加」的對手，就是上面 0.8–1 那 6 個人。</li>
+  <li>估 ATT 只幫有參加的人找對手，所以真正要守住的是右邊那個「&lt; 1」。</li>
+</ul>
+
+    <p>丟掉之後有個代價：<strong>結果只代表「找得到對手」的那群人</strong>。讀書會對最拼的那 6 個有沒有用？這次的資料回答不了。</p>
+    <p>德國那篇：9,138 家有參加的農場，只配到 1,807 家（約 2 成）。有參加的農場平均每公頃領 79 歐元，配對到的只領 48 歐元；論文也說，補助領很多的農場很難找到對手。</p>
+
+    <h4>怎麼配？</h4>
+    <p>分格只是為了看兩組有沒有重疊；真正配對是一個一個比分數、找最接近的，跨格也可以。目標是幫<strong>每個有參加的人</strong>找到對手，沒參加的人有沒有被用到不重要（沒參加的人多反而是好事，選擇多）。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>做法</th><th>怎麼配</th><th>好處</th><th>代價</th></tr></thead>
+        <tbody>
+          <tr><td>1 對 1</td><td>找分數最接近的 1 個</td><td>最像</td><td>只靠一個人，結果比較不穩</td></tr>
+          <tr><td>1 對多</td><td>找最接近的幾個，取平均</td><td>比較穩</td><td>第 2、3 個沒那麼像</td></tr>
+          <tr><td>kernel</td><td>沒參加的全部都用，越接近的權重越大</td><td>用到最多資料</td><td>遠的也會混進來一點</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>另外兩個開關：</p>
+    <ul>
+      <li><strong>放回 vs 不放回</strong>：同一個沒參加的人，可不可以當好幾個人的對手？</li>
+      <li><strong>caliper（距離上限）</strong>：分數差超過上限，就算是最接近的也不配，寧可丟掉。</li>
+    </ul>
+    <p>用 8 個有參加（A～H）、3 個沒參加（甲乙丙）畫出來：</p>
+<pre><code>不放回：
+A ↔ 甲   B ↔ 乙   C ↔ 丙
+D～H：甲乙丙都被用掉了 → 往下一格找，或丟掉
+
+放回：
+A、B、C ↔ 甲
+D、E    ↔ 乙
+F、G、H ↔ 丙
+→ 每個人都配到最近的，但甲一個人當了 3 個人的替身</code></pre>
+    <p>放回的代價：如果甲期末剛好考壞，A、B、C 三組的效果都會被算大，結果被少數幾個替身左右。德國那篇用的是 1 對 1、不放回、加 caliper；他們也試過放回、1 對 5、kernel，這個組合配出來的兩組最像。</p>
+
+    <div class="key">找不到對手的人只能丟掉，所以 PSM 的結果只代表找得到對手的那群人；配對時找越少越像、找越多越穩，要在兩者之間取捨。</div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 5</b><p>官員說：「化肥少 9.4%，每公頃領最多補助的那些農場，化肥一定也少了 9.4%。」這句話有什麼問題？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>9.4% 只代表找得到對手的農場；領很多補助的農場大多沒配到，效果可能更多也可能更少，這份資料回答不了。</p></div>
+      </details>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 6</b><p>8 個有參加、3 個沒參加，1 對 1 配對。不放回最多配幾對？放回呢？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>不放回最多 3 對（對手只有 3 個）；放回 8 個都配得到，但同一個替身會被重複用。</p></div>
+      </details>
+    </div>
+
+    <h3>④ 平衡：配完一定要驗收</h3>
+    <p>傾向分數一樣，不代表每個條件都一樣（教學用假設例子）：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>讀書時間</th><th>上次成績</th><th>傾向分數</th></tr></thead>
+        <tbody>
+          <tr><td>小美（有參加）</td><td>3 小時</td><td>60 分</td><td>0.6</td></tr>
+          <tr><td>小華（沒參加）</td><td>1 小時</td><td>90 分</td><td>0.6</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>分數一樣，條件卻差很多：一個靠讀很久，一個靠底子好。單看一對沒關係，別對可能剛好反過來，平均起來就抵掉了；怕的是整體歪一邊。所以配完要<strong>逐項驗收</strong>：每個條件，兩組的平均差不多了嗎？</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>配對前：有參加</th><th>配對前：沒參加</th><th>配對後：有參加</th><th>配對後：沒參加</th></tr></thead>
+        <tbody>
+          <tr><td>讀書時間</td><td>3.0 小時</td><td>1.2 小時</td><td>2.6 小時</td><td>2.5 小時</td></tr>
+          <tr><td>上次成績</td><td>78 分</td><td>62 分</td><td>74 分</td><td>73 分</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>配對後兩組很接近，驗收通過，這就叫<strong>平衡</strong>。沒過的話，就回頭改傾向分數的模型（多放條件、換寫法）或換配對方法，再驗收一次。德國那篇的南部比例從 82% vs 8% 變成 25% vs 26%，就是驗收表的其中一行。</p>
+    <p><strong>logit 猜得越準越好嗎？</strong> 不是。如果模型完美猜中每個人，有參加的分數都是 1、沒參加的都是 0，兩組分得最開，一個對手都找不到。PSM 需要的，正是「分數很高、卻剛好沒參加」這種模型沒猜中的人，他們是最好的替身。德國那篇的 logit 猜對 87.79%，很高，代表很多農場的分數被推到兩端；9,138 家只配到 1,807 家，很可能也跟這個有關。</p>
+
+    <div class="key">配完一定要驗收平衡；傾向分數模型的目的是讓兩組像，不是猜得準。</div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 7</b><p>如果 logit 完美猜中每個人（有參加的分數都是 1、沒參加的都是 0），還找得到對手嗎？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>找不到，兩組分數完全沒有重疊。傾向分數模型是為了讓兩組像，不是猜得準。</p></div>
+      </details>
+    </div>
+
+    <h3>⑤ ATT vs ATE：問的是誰的效果？</h3>
+    <ul>
+      <li><strong>ATT</strong>：對「有參加的人」，讀書會平均幫了多少？</li>
+      <li><strong>ATE</strong>：如果「全班」都參加，平均能幫多少？</li>
+    </ul>
+    <p>只要效果因人而異，兩個答案就不一樣（教學用假設例子）：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>人數</th><th>有參加</th><th>讀書會對他們的效果</th></tr></thead>
+        <tbody>
+          <tr><td>認真組</td><td>10 人</td><td>8 人</td><td>+6 分</td></tr>
+          <tr><td>不太讀書組</td><td>10 人</td><td>2 人</td><td>+1 分（去了也在滑手機）</td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre><code>ATT（只算有參加的 10 人）＝ (8 × 6 + 2 × 1) ÷ 10 ＝ 50 ÷ 10 ＝ 5 分
+ATE（全班 20 人）        ＝ (10 × 6 + 10 × 1) ÷ 20 ＝ 70 ÷ 20 ＝ 3.5 分</code></pre>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mrow><mtext>ATT</mtext><mrow><mo>=</mo><mrow><mi>E</mi><mo>[</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>(</mo><mn>1</mn><mo>)</mo><mo>−</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>(</mo><mn>0</mn><mo>)</mo><mo>|</mo><msub><mi>D</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>]</mo></mrow></mrow></mrow></math><math display="block"><mrow><mtext>ATE</mtext><mrow><mo>=</mo><mrow><mi>E</mi><mo>[</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>(</mo><mn>1</mn><mo>)</mo><mo>−</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>(</mo><mn>0</mn><mo>)</mo><mo>]</mo></mrow></mrow></mrow></math></div>
+<ul class="f-legend">
+  <li><i>E</i>[　] 是取平均；<i>Y</i><sub><i>i</i></sub>(1) − <i>Y</i><sub><i>i</i></sub>(0) 是讀書會對第 <i>i</i> 個人的效果。</li>
+  <li>ATT 多了「｜<i>D</i><sub><i>i</i></sub> ＝ 1」：只算有參加的人；ATE 沒有這個條件，全部的人一起算。</li>
+</ul>
+
+    <p>會參加的多半是認真組，他們本來就最用得上讀書會，所以 ATT 比較大。德國那篇也發現同樣的事：參加機率越高的農場，補助對化肥的效果越大。</p>
+    <p><strong>PSM 通常估 ATT</strong>，只要幫有參加的人找對手。想估 ATE，還得反過來幫每個沒參加的人找「有參加的替身」，上面 0–0.2 那 12 個人就找不到了。小提醒：Stata 的 <code>teffects psmatch</code> 預設算 ATE，要 ATT 得加 <code>atet</code>。</p>
+
+    <div class="key">ATT 問「對有參加的人有多少用」，ATE 問「如果大家都參加，平均有多少用」；不能把 ATT 直接套到所有人身上。</div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 8</b><p>主動參加讀書會的多是認真組（效果 +6 分），被規定才來的多是不太讀書組（效果 +1 分）。規定全班都參加後，平均效果會比 +5 分大還是小？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>小。全班平均（ATE）是 3.5 分，比有參加的人的 5 分（ATT）小：被規定才來的，多半是本來就比較用不上的人。</p></div>
+      </details>
+    </div>
+
+    <h3>第二關小結</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>觀念</th><th>一句話</th></tr></thead>
+        <tbody>
+          <tr><td>傾向分數</td><td>看條件，會參加的機率；分數接近就能配對</td></tr>
+          <tr><td>條件獨立</td><td>只靠看得到的條件就能解釋誰會參加；看不到的扣不掉</td></tr>
+          <tr><td>共同支撐</td><td>要找得到對手；找不到的丟掉，結果只代表配得到的人</td></tr>
+          <tr><td>平衡</td><td>配完要逐項驗收；模型是為了讓兩組像，不是猜得準</td></tr>
+          <tr><td>ATT vs ATE</td><td>對有參加的人 vs 對所有人；PSM 通常估 ATT</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 第三關 ============ -->
+  <section class="stage" id="s3">
+    <span class="stage-tag">第三關</span>
+    <h2>六個步驟：12 戶農家從頭跑一次</h2>
+    <p><strong>情境</strong>（教學用假設例子）：台灣的綠色環境給付計畫裡，有一項是有機、友善耕作給付，按面積給錢（<a href="https://www.ey.gov.tw/Page/5A8A0CB5B41DA11E/98fc2be9-3fdd-439f-b43c-7f8af1f27d46" target="_blank" rel="noopener">行政院說明</a>）。假設某鄉有 12 戶農家，2020 年有 5 戶申請（為了好教，規則簡化成「承諾少用化肥」）。想知道：申請讓化肥用量少了多少？</p>
+    <p>路線：① 估傾向分數 → ② 共同支撐 → ③ 配對 → ④ 平衡檢定 → ⑤ 算 ATT → ⑥ 加碼：PSM＋DiD</p>
+
+    <h3>① 估傾向分數</h3>
+    <p><strong>先挑條件</strong>，三個規則：</p>
+    <ol>
+      <li>同時影響「會不會申請」和「化肥用量」（第二關的條件獨立）</li>
+      <li>申請之前就量好的（這裡用 2019 年）</li>
+      <li>不能是被申請影響的：申請前就是有機，可以放；因為申請才轉有機，不能放</li>
+    </ol>
+    <p>這裡挑三個：耕作面積、年齡、有沒有上過友善耕作講習。丟進 logit，每戶得到一個「會申請的機率」：</p>
+<pre><code>申請（1／0）＝ logit（面積、年齡、講習）→ 傾向分數</code></pre>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mrow><mi>ln</mi><mo>(</mo><mfrac><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow><mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub></mrow></mrow></mfrac><mo>)</mo><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub><msub><mtext>面積</mtext><mi>i</mi></msub><mo>+</mo><msub><mi>β</mi><mn>2</mn></msub><msub><mtext>年齡</mtext><mi>i</mi></msub><mo>+</mo><msub><mi>β</mi><mn>3</mn></msub><msub><mtext>講習</mtext><mi>i</mi></msub></mrow></math></div>
+<ul class="f-legend">
+  <li><i>p</i><sub><i>i</i></sub>＝第 <i>i</i> 戶會申請的機率，就是傾向分數。</li>
+  <li><i>p</i><sub><i>i</i></sub> ÷ (1 − <i>p</i><sub><i>i</i></sub>) 是「會申請 vs 不申請」的勝算，取 ln 之後才能寫成右邊的直線。</li>
+  <li>係數只看正負：<i>β</i><sub>1</sub>（面積）負、<i>β</i><sub>2</sub>（年齡）負、<i>β</i><sub>3</sub>（講習）正。</li>
+</ul>
+
+    <p>係數只看正負：面積 −、年齡 −、講習 ＋，也就是面積小、比較年輕、上過講習的，比較會申請。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>農戶</th><th>申請</th><th>面積（公頃）</th><th>年齡</th><th>講習</th><th>傾向分數</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>✔</td><td>0.4</td><td>38</td><td>有</td><td>0.95</td></tr>
+          <tr><td>B</td><td>✔</td><td>1.0</td><td>52</td><td>有</td><td>0.80</td></tr>
+          <tr><td>C</td><td>✔</td><td>1.3</td><td>58</td><td>有</td><td>0.65</td></tr>
+          <tr><td>D</td><td>✔</td><td>1.5</td><td>56</td><td>沒有</td><td>0.40</td></tr>
+          <tr><td>E</td><td>✔</td><td>2.0</td><td>59</td><td>沒有</td><td>0.24</td></tr>
+          <tr><td>甲</td><td>✘</td><td>0.8</td><td>48</td><td>有</td><td>0.86</td></tr>
+          <tr><td>乙</td><td>✘</td><td>1.4</td><td>59</td><td>有</td><td>0.62</td></tr>
+          <tr><td>丙</td><td>✘</td><td>1.6</td><td>56</td><td>沒有</td><td>0.37</td></tr>
+          <tr><td>丁</td><td>✘</td><td>1.9</td><td>58</td><td>沒有</td><td>0.28</td></tr>
+          <tr><td>戊</td><td>✘</td><td>2.5</td><td>60</td><td>沒有</td><td>0.15</td></tr>
+          <tr><td>己</td><td>✘</td><td>3.0</td><td>63</td><td>沒有</td><td>0.08</td></tr>
+          <tr><td>庚</td><td>✘</td><td>3.5</td><td>67</td><td>沒有</td><td>0.04</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>（logit 或 probit 都可以，結果通常差不多。Stata 的 <code>teffects</code> 預設 logit，<code>psmatch2</code> 預設 probit。）</p>
+    <p><strong>為什麼「申請後才轉有機」不能放？</strong> 它確實跟申請、化肥都有關，但它發生在申請之後，很可能就是申請「造成」的：</p>
+<pre><code>申請 → 轉有機 → 少用化肥
+  └── 這整段就是補助的效果 ──┘</code></pre>
+    <p>拿它來配對，就會拿「申請＋有機」的農戶去配「沒申請＋有機」的農戶，兩邊都少用化肥，差距接近 0，補助的效果就被配掉了。這種「被處理影響的變數」叫<strong>壞控制變數</strong>（bad control）。</p>
+    <p>口訣：<strong>配對只看申請前，申請後的是結果。</strong></p>
+
+    <div class="key">第一步，挑「同時影響申請和化肥、申請前就量好」的條件丟進 logit，幫每戶算出傾向分數。</div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 9</b><p>研究讀書會的效果，可以拿「參加之後、期末前一週的讀書時間」來配對嗎？為什麼？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>不行。那是讀書會造成的（壞控制變數），拿來配對會把讀書會的功勞配掉；要用參加前就有的，例如期中考成績。口訣：配對只看申請前，申請後的是結果。</p></div>
+      </details>
+    </div>
+
+    <h3>② 共同支撐</h3>
+    <p>有申請的 A 分數 0.95，比沒申請組的最高分（甲 0.86）還高，沒有人可以比，只好丟掉。常用的規則：有申請的人，分數要落在沒申請組的「最低分～最高分」之間（這裡是 0.04～0.86），超出的丟掉。</p>
+    <p>沒申請的戊、己、庚（0.15、0.08、0.04）不用丟：估 ATT 只幫有申請的人找對手，他們分數太低，配對時自然不會被選到（要估 ATE 才得幫他們找「有申請的替身」，那才會出問題）。實務上會先畫兩組分數的分布圖，看重疊在哪；Stata 的 <code>psmatch2</code> 加 <code>common</code>，會自動丟掉 A 這種人（第四關）。</p>
+
+    <div class="key">共同支撐這步，就是把分數超出對手範圍的申請戶丟掉；沒申請的用不到，就自然用不到。</div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 10</b><p>12 戶的表：有申請的 A～E 裡，哪一戶找不到對手、要丟掉？沒申請的戊、己、庚要不要丟？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>A（0.95 比沒申請組最高的甲 0.86 還高）。戊己庚不用丟：估 ATT 只幫有申請的找對手，他們只是用不到。</p></div>
+      </details>
+    </div>
+
+    <h3>③ 配對</h3>
+    <p>剩下的分數：</p>
+<pre><code>有申請：B 0.80   C 0.65   D 0.40   E 0.24
+沒申請：甲 0.86  乙 0.62  丙 0.37  丁 0.28  戊 0.15  己 0.08  庚 0.04</code></pre>
+    <p>規則跟德國那篇一樣：<strong>最近鄰、1 對 1、不放回、caliper 0.05</strong>（幫每戶找分數最接近的，但分數差超過 0.05 就不配）。</p>
+<pre><code>B 0.80 → 最近的是甲 0.86，差 0.06 ＞ 0.05 → 配不到
+C 0.65 → 乙 0.62，差 0.03 ✔
+D 0.40 → 丙 0.37，差 0.03 ✔
+E 0.24 → 丁 0.28，差 0.04 ✔</code></pre>
+    <p>A、B 是被兩道不同的關卡刷掉的：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>被誰刷掉</th><th>原因</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>共同支撐</td><td>分數比所有對手都高</td></tr>
+          <tr><td>B</td><td>caliper</td><td>在範圍內，但最近的對手也太遠</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>5 戶申請只剩 3 對，跟德國那篇 9,138 家只配到 1,807 家是同一件事。留下的 C、D、E 都是面積比較大、年紀比較大的，結果只代表這種農戶。</p>
+
+    <div class="key">caliper 就是「寧缺勿濫」：最近的對手也太遠，就不配。</div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 11</b><p>B 的分數 0.80，最近的對手甲 0.86，差 0.06，caliper 是 0.05。B 為什麼配不到？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>最近的對手也太遠（差 0.06，超過 0.05）。分數比所有對手都高的是 A，那是被共同支撐刷掉的。</p></div>
+      </details>
+    </div>
+
+    <div class="widget">
+      <p class="widget-hint">🎮 拉滑桿改 caliper，看配到幾對、驗收有沒有過、ATT 怎麼變。試試 0.03、0.05、0.06。</p>
+<div class="psm-cal" id="psm-cal">
+<style>
+.psm-cal{--ink:#2d2a26;--muted:#6f685d;--faint:#b5ad9f;--line:#ece7de;--surface:#ffffff;--soft:#f6f3ed;--sea:#4E6E86;--warn:#C07A2C;--bad:#A8452F;--ok:#4F7A61;color:var(--ink);font-variant-numeric:tabular-nums;max-width:640px}
+.psm-cal .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:4px;font-size:15px}
+.psm-cal .ctl label{color:var(--muted)}
+.psm-cal input[type=range]{flex:1 1 200px;accent-color:var(--sea);margin:0}
+.psm-cal .cv{font-size:18px;font-weight:600;color:var(--sea);min-width:3.2em}
+.psm-cal svg{display:block;width:100%;height:auto}
+.psm-cal svg text{font-family:inherit}
+.psm-cal .tick{font-size:11px;fill:var(--muted)}
+.psm-cal .nm{font-size:13px;font-weight:600;fill:var(--ink)}
+.psm-cal .nm.off{fill:var(--faint)}
+.psm-cal .rl{font-size:12px;fill:var(--muted)}
+.psm-cal .gap{font-size:11px;fill:var(--bad)}
+.psm-cal .tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:10px 0}
+.psm-cal table{border-collapse:collapse;width:100%;font-size:14px;margin:0}
+.psm-cal th,.psm-cal td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.psm-cal th{background:var(--soft);font-weight:600}
+.psm-cal tr:last-child td{border-bottom:none}
+.psm-cal .ok{color:var(--ok);font-weight:600}
+.psm-cal .no{color:var(--bad);font-weight:600}
+.psm-cal .res{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:15px;line-height:1.8}
+.psm-cal .big{font-size:18px;font-weight:600;color:var(--sea)}
+.psm-cal .fine{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+@media (max-width:560px){.psm-cal .tick,.psm-cal .rl{font-size:18px}.psm-cal .nm{font-size:21px}.psm-cal .gap{font-size:17px}.psm-cal th,.psm-cal td{padding:6px 8px}}
+</style>
+<div class="ctl">
+  <label for="psm-cal-r">caliper（分數最多可以差多少）</label>
+  <input type="range" id="psm-cal-r" min="1" max="15" step="1" value="5">
+  <span class="cv" id="psm-cal-v">0.05</span>
+</div>
+<svg id="psm-cal-svg" viewBox="0 0 640 156" role="img" aria-label="12 戶農家的傾向分數和配對結果"></svg>
+<div class="tw"><table>
+  <thead><tr><th>申請戶</th><th>最近的對手</th><th>分數差</th><th>結果</th></tr></thead>
+  <tbody id="psm-cal-pairs"></tbody>
+</table></div>
+<div class="tw"><table>
+  <thead><tr><th>條件</th><th>配對前</th><th>配對後</th><th>驗收（10% 內）</th></tr></thead>
+  <tbody id="psm-cal-bal"></tbody>
+</table></div>
+<div class="res" id="psm-cal-out" aria-live="polite"></div>
+<p class="fine">教學用假設例子（第三關的 12 戶農家）。規則：1 對 1、不放回，照 B、C、D、E 的順序各找分數最近的對手，差距超過 caliper 就不配。A 的分數 0.95 比所有沒申請的都高，在共同支撐那一步就丟掉了。標準化偏誤的分母一律用配對前的標準差（面積 0.79、年齡 7.38、講習 0.52）。</p>
+<script>
+(function(){
+  var root = document.getElementById('psm-cal');
+  if (!root) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  function q(s){ return root.querySelector(s); }
+  function el(tag, attrs, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // 教學用假設例子。分數乘 100 存成整數，比較差距時才不會有小數誤差
+  var A = { n: 'A', ps: 95 };
+  var T = [
+    { n: 'B', ps: 80, area: 1.0, age: 52, tr: 1, y19: 460, y22: 390 },
+    { n: 'C', ps: 65, area: 1.3, age: 58, tr: 1, y19: 500, y22: 430 },
+    { n: 'D', ps: 40, area: 1.5, age: 56, tr: 0, y19: 580, y22: 515 },
+    { n: 'E', ps: 24, area: 2.0, age: 59, tr: 0, y19: 640, y22: 565 }
+  ];
+  var C = [
+    { n: '甲', ps: 86, area: 0.8, age: 48, tr: 1, y19: 470, y22: 450 },
+    { n: '乙', ps: 62, area: 1.4, age: 59, tr: 1, y19: 550, y22: 530 },
+    { n: '丙', ps: 37, area: 1.6, age: 56, tr: 0, y19: 630, y22: 615 },
+    { n: '丁', ps: 28, area: 1.9, age: 58, tr: 0, y19: 660, y22: 635 },
+    { n: '戊', ps: 15 }, { n: '己', ps: 8 }, { n: '庚', ps: 4 }
+  ];
+  var VARS = [
+    { k: 'area', name: '面積', sd: 0.7915, pre: -109 },
+    { k: 'age', name: '年齡', sd: 7.384, pre: -83 },
+    { k: 'tr', name: '講習', sd: 0.5187, pre: 61 }
+  ];
+  var NOTE = {
+    0: 'caliper 太嚴，每戶最近的對手都超過上限，一對都配不到。',
+    2: '只剩 C 配乙、D 配丙。每一對單看都很近，可是兩對剛好都是申請戶的田小 0.1 公頃，平均起來就歪一邊。對數太少，差距沒機會互相抵掉。',
+    3: '這就是第三關的答案：C 配乙、D 配丙、E 配丁，三個條件都過關。',
+    4: 'B 也配到甲了，可是 B 52 歲、甲 48 歲，把兩組的年齡拉開，驗收沒過。先求像，再求多。'
+  };
+  function f2(v){ return (v / 100).toFixed(2); }
+  function pct(v){ var r = Math.round(v); return r === 0 ? '0%' : (r > 0 ? '+' : '−') + Math.abs(r) + '%'; }
+  function num(v){ var r = Math.round(v * 10) / 10; var s = Math.abs(r) % 1 === 0 ? Math.abs(r).toFixed(0) : Math.abs(r).toFixed(1); return (r < 0 ? '−' : '') + s; }
+  function avg(a){ var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s / a.length; }
+
+  function match(cal){
+    var used = {};
+    return T.map(function(t){
+      var best = null;
+      C.forEach(function(c){
+        if (used[c.n]) return;
+        var d = Math.abs(t.ps - c.ps);
+        if (!best || d < best.d) best = { c: c, d: d };
+      });
+      var ok = !!best && best.d <= cal;
+      if (ok) used[best.c.n] = true;
+      return { t: t, c: best.c, d: best.d, ok: ok };
+    });
+  }
+
+  var X0 = 40, X1 = 600, YT = 56, YC = 118, YA = 86;
+  function x(p){ return X0 + (X1 - X0) * p / 100; }
+
+  function draw(res){
+    var svg = q('#psm-cal-svg');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.appendChild(el('line', { x1: X0, x2: X1, y1: YA, y2: YA, stroke: '#ddd6ca', 'stroke-width': 1.5 }));
+    for (var i = 0; i <= 10; i++) {
+      var xx = x(i * 10);
+      svg.appendChild(el('line', { x1: xx, x2: xx, y1: YA - 4, y2: YA + 4, stroke: '#ddd6ca' }));
+      if (i % 2 === 0) svg.appendChild(el('text', { 'class': 'tick', x: xx, y: YA + 17, 'text-anchor': 'middle' }, (i / 10).toFixed(1)));
+    }
+    svg.appendChild(el('text', { 'class': 'rl', x: 2, y: YT + 4 }, '有申請'));
+    svg.appendChild(el('text', { 'class': 'rl', x: 638, y: YC + 4, 'text-anchor': 'end' }, '沒申請'));
+    var usedC = {};
+    res.forEach(function(r){
+      if (r.ok) usedC[r.c.n] = true;
+      var x1 = x(r.t.ps), x2 = x(r.c.ps);
+      svg.appendChild(el('line', {
+        x1: x1, y1: YT + 8, x2: x2, y2: YC - 8,
+        stroke: r.ok ? '#4F7A61' : '#A8452F', 'stroke-width': r.ok ? 2.5 : 1.5,
+        'stroke-dasharray': r.ok ? 'none' : '4 3'
+      }));
+      if (!r.ok) svg.appendChild(el('text', { 'class': 'gap', x: (x1 + x2) / 2 + 6, y: YA - 8 }, '差 ' + f2(r.d)));
+    });
+    // A：共同支撐就丟掉
+    svg.appendChild(el('circle', { cx: x(A.ps), cy: YT, r: 7, fill: '#ffffff', stroke: '#b5ad9f', 'stroke-width': 1.5, 'stroke-dasharray': '3 2' }));
+    svg.appendChild(el('text', { 'class': 'nm off', x: x(A.ps), y: YT - 13, 'text-anchor': 'middle' }, 'A'));
+    svg.appendChild(el('text', { 'class': 'rl', x: x(A.ps), y: YT - 37, 'text-anchor': 'middle' }, '共同支撐丟掉'));
+    res.forEach(function(r){
+      var t = r.t;
+      var c = el('circle', { cx: x(t.ps), cy: YT, r: 7, fill: r.ok ? '#C07A2C' : '#ffffff', stroke: r.ok ? '#ffffff' : '#A8452F', 'stroke-width': 2 });
+      c.appendChild(el('title', {}, t.n + '：分數 ' + f2(t.ps)));
+      svg.appendChild(c);
+      svg.appendChild(el('text', { 'class': 'nm', x: x(t.ps), y: YT - 13, 'text-anchor': 'middle' }, t.n));
+    });
+    C.forEach(function(cc){
+      var on = !!usedC[cc.n];
+      var c = el('circle', { cx: x(cc.ps), cy: YC, r: 7, fill: on ? '#4E6E86' : '#ffffff', stroke: '#4E6E86', 'stroke-width': 2, opacity: on ? 1 : 0.55 });
+      c.appendChild(el('title', {}, cc.n + '：分數 ' + f2(cc.ps)));
+      svg.appendChild(c);
+      svg.appendChild(el('text', { 'class': 'nm' + (on ? '' : ' off'), x: x(cc.ps), y: YC + 24, 'text-anchor': 'middle' }, cc.n));
+    });
+  }
+
+  function render(cal){
+    q('#psm-cal-v').textContent = f2(cal);
+    var res = match(cal);
+    var P = res.filter(function(r){ return r.ok; });
+    draw(res);
+
+    var rows = '<tr><td>A（0.95）</td><td>—</td><td>—</td><td><span class="no">✘ 共同支撐丟掉</span></td></tr>';
+    res.forEach(function(r){
+      rows += '<tr><td>' + r.t.n + '（' + f2(r.t.ps) + '）</td><td>' + r.c.n + '（' + f2(r.c.ps) + '）</td><td>' + f2(r.d) + '</td><td>' +
+        (r.ok ? '<span class="ok">✔ 配到</span>' : '<span class="no">✘ 超過 caliper</span>') + '</td></tr>';
+    });
+    q('#psm-cal-pairs').innerHTML = rows;
+
+    var bal = '', fails = [];
+    VARS.forEach(function(v){
+      var post = '—', verdict = '—';
+      if (P.length) {
+        var b = 100 * (avg(P.map(function(r){ return r.t[v.k]; })) - avg(P.map(function(r){ return r.c[v.k]; }))) / v.sd;
+        var pass = Math.abs(b) < 10;
+        if (!pass) fails.push(v.name + ' ' + pct(b));
+        post = pct(b);
+        verdict = pass ? '<span class="ok">✔ 過關</span>' : '<span class="no">✘ 沒過</span>';
+      }
+      bal += '<tr><td>' + v.name + '</td><td>' + pct(v.pre) + '</td><td>' + post + '</td><td>' + verdict + '</td></tr>';
+    });
+    q('#psm-cal-bal').innerHTML = bal;
+
+    var out;
+    if (!P.length) {
+      out = '配到 <span class="big">0 對</span><br>' + NOTE[0] + '<br>不配對、直接比是 −226；真正的效果是 −50。';
+    } else {
+      var att = avg(P.map(function(r){ return r.t.y22 - r.c.y22; }));
+      var did = avg(P.map(function(r){ return (r.t.y22 - r.t.y19) - (r.c.y22 - r.c.y19); }));
+      out = '配到 <span class="big">' + P.length + ' 對</span>（' + P.map(function(r){ return r.t.n + ' 配' + r.c.n; }).join('、') + '）<br>' +
+        (fails.length ? '<span class="no">❌ 驗收沒過：' + fails.join('、') + '</span>' : '<span class="ok">✅ 驗收通過：三個條件都在 10% 以內</span>') + '<br>' +
+        (NOTE[P.length] || '') + '<br>' +
+        'ATT（只看 2022）：<b>' + num(att) + '</b>　PSM＋DiD：<b>' + num(did) + '</b>　直接比：−226　真正的效果：−50';
+    }
+    q('#psm-cal-out').innerHTML = out;
+    q('#psm-cal-svg').setAttribute('aria-label', 'caliper ' + f2(cal) + '：配到 ' + P.length + ' 對' +
+      (P.length ? '，' + P.map(function(r){ return r.t.n + ' 配' + r.c.n; }).join('、') : ''));
+  }
+
+  var slider = q('#psm-cal-r');
+  slider.addEventListener('input', function(){ render(Number(slider.value)); });
+  render(Number(slider.value));
+})();
+</script>
+</div>
+    </div>
+
+    <h3>④ 平衡檢定</h3>
+    <p>驗收要算一個數字：<strong>標準化偏誤</strong>。</p>
+<pre><code>標準化偏誤 ＝（申請的平均 − 沒申請的平均）÷ 標準差 × 100%
+
+面積，配對前：(1.24 − 2.10) ÷ 0.79 ≈ −1.09 → −109%
+面積，配對後：(1.60 − 1.63) ÷ 0.79 ≈ −0.04 → −4%</code></pre>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mrow><mtext>%bias</mtext><mo>=</mo><mn>100</mn><mo>×</mo><mfrac><mrow><mrow><msub><mi class="bar">x</mi><mi>T</mi></msub><mo>−</mo><msub><mi class="bar">x</mi><mi>C</mi></msub></mrow></mrow><mrow><msqrt><mrow><mfrac><mrow><mrow><msubsup><mi>s</mi><mi>T</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>s</mi><mi>C</mi><mn>2</mn></msubsup></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></msqrt></mrow></mfrac></mrow></math></div>
+<ul class="f-legend">
+  <li><i>x̄</i><sub>T</sub>、<i>x̄</i><sub>C</sub>＝申請組、沒申請組的平均；<i>s</i><sup>2</sup><sub>T</sub>、<i>s</i><sup>2</sup><sub>C</sub>＝兩組在<strong>配對前</strong>的變異數。</li>
+  <li>分母就是上面的 0.79：面積兩組配對前的變異數是 0.353 和 0.900，√((0.353 ＋ 0.900) ÷ 2) ≈ 0.79。</li>
+</ul>
+
+    <p>（分母兩次都用配對前的標準差 0.79，前後才比得了。）</p>
+    <p>為什麼要除以標準差？面積差 0.86 公頃、年齡差 6 歲，哪個比較嚴重？單位不同沒辦法比。除以標準差，就換成「差了幾個標準差」，像把美金、日圓都換成台幣再比。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>條件</th><th>配對前（申請／沒申請）</th><th>標準化偏誤</th><th>配對後（申請／沒申請）</th><th>標準化偏誤</th></tr></thead>
+        <tbody>
+          <tr><td>面積（公頃）</td><td>1.24／2.10</td><td>−109%</td><td>1.60／1.63</td><td>−4%</td></tr>
+          <tr><td>年齡</td><td>52.6／58.7</td><td>−83%</td><td>57.7／57.7</td><td>0%</td></tr>
+          <tr><td>講習</td><td>60%／29%</td><td>+61%</td><td>33%／33%</td><td>0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>常用的門檻：絕對值小於 10%（0.1）算平衡，超過就是明顯的不平衡（Austin 2009 的整理）。配對後三個都在 10% 以內，驗收通過 ✅</p>
+    <p><strong>caliper 放寬一點、多配一對不好嗎？</strong> 把 caliper 放寬到 0.1，B 就能配甲，變成 4 對：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>caliper 0.05</th><th>caliper 0.1</th></tr></thead>
+        <tbody>
+          <tr><td>配到幾對</td><td>3 對</td><td>4 對</td></tr>
+          <tr><td>面積</td><td>−4%</td><td>+3%</td></tr>
+          <tr><td>年齡</td><td>0%</td><td><strong>+14%</strong> ❌</td></tr>
+          <tr><td>講習</td><td>0%</td><td>0%</td></tr>
+          <tr><td>驗收</td><td>通過 ✅</td><td>沒過（年齡超過 10%）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>多出來的那對 B（52 歲）配甲（48 歲），差了 4 歲，把兩組的平均拉開了：</p>
+<pre><code>申請組平均：  (52 + 58 + 56 + 59) ÷ 4 ＝ 56.25 歲
+沒申請組平均：(48 + 59 + 56 + 58) ÷ 4 ＝ 55.25 歲
+標準化偏誤：  (56.25 − 55.25) ÷ 7.38 ≈ 14%</code></pre>
+    <p>兩組不像，選擇偏誤就會跑回來；資料再多，也只是更「穩定地」算錯，就像一台不準的秤，量再多次也只是很穩定地量錯。所以實務上會試幾個 caliper，挑驗收過得了的；都過的話，再挑配得比較多的。德國那篇也是試了好幾種配法，挑配出來兩組最像的那個。</p>
+    <p>口訣：<strong>先求像，再求多。</strong></p>
+
+    <div class="key">平衡檢定就是每個條件算一次標準化偏誤，配對後都在 10% 以內才算過關；caliper 越寬配到越多對，但對手越不像。</div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 12</b><p>caliper 放寬到 0.1，多配到 1 對，但年齡的標準化偏誤變成 14%（門檻 10%）。驗收有過嗎？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>沒過，所以選 caliper 0.05。口訣：先求像，再求多。</p></div>
+      </details>
+    </div>
+
+    <div class="widget">
+      <p class="widget-hint">🎮 切換配對前、配對後，看沒申請那組怎麼變得跟有申請的一樣。12 戶太少看不出分布，這裡用第四關的 1,000 戶假資料。</p>
+<div class="psm-dist" id="psm-dist">
+<style>
+.psm-dist{--ink:#2d2a26;--muted:#6f685d;--line:#ece7de;--surface:#ffffff;--soft:#f6f3ed;--sea:#4E6E86;--warn:#C07A2C;color:var(--ink);font-variant-numeric:tabular-nums;max-width:640px}
+.psm-dist .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.psm-dist .seg button{font:inherit;font-size:14px;padding:6px 14px;border:0;background:var(--surface);color:var(--muted);cursor:pointer}
+.psm-dist .seg button[aria-pressed="true"]{background:var(--sea);color:var(--surface)}
+.psm-dist .seg button:focus-visible{outline:2px solid var(--warn);outline-offset:-2px}
+.psm-dist .lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin:0 0 4px}
+.psm-dist .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.psm-dist svg{display:block;width:100%;height:auto}
+.psm-dist svg text{font-family:inherit}
+.psm-dist .tick{font-size:11px;fill:var(--muted)}
+.psm-dist .bl{font-size:12px;fill:var(--muted)}
+.psm-dist .out{font-size:15px;line-height:1.7;margin-top:8px}
+.psm-dist .fine{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+@media (max-width:560px){.psm-dist .tick,.psm-dist .bl{font-size:18px}}
+</style>
+<div class="seg" role="group" aria-label="配對前或配對後">
+  <button type="button" data-m="pre" aria-pressed="true">配對前</button>
+  <button type="button" data-m="post" aria-pressed="false">配對後</button>
+</div>
+<div class="lg">
+  <span><i class="sw" style="background:#C07A2C"></i>有申請（往上，330 戶）</span>
+  <span id="psm-dist-low"><i class="sw" style="background:#4E6E86"></i>沒申請（往下，670 戶）</span>
+  <span><i class="sw" style="background:#e6e0d5"></i>灰色區：分數比所有沒申請的都高</span>
+</div>
+<svg id="psm-dist-svg" viewBox="0 0 640 290" role="img" aria-label="傾向分數分布，配對前"></svg>
+<div class="out" id="psm-dist-out" aria-live="polite"></div>
+<p class="fine">教學用假設資料（第四關的 psm_farm.dta，1,000 戶）。橫軸是傾向分數，每 0.05 一格；長條是「占這一組的幾 %」。分數用第四關 logit 的係數算，配對照 teffects psmatch 的預設（1 對 1、放回、平手就兩個都用）。這張圖是 Claude 用 Python 照同樣規則重算的示意圖，不是 Stata 的輸出；重算的 ATT 跟 Stata 一樣是 −81.57。</p>
+<script>
+(function(){
+  var root = document.getElementById('psm-dist');
+  if (!root) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  function q(s){ return root.querySelector(s); }
+  function el(tag, attrs, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // 教學用假設資料：傾向分數每 0.05 一格的戶數（0～0.85）
+  var T = [2, 6, 8, 14, 28, 32, 31, 36, 35, 22, 25, 35, 21, 22, 10, 2, 1];   // 有申請，共 330 戶
+  var C = [22, 39, 67, 89, 86, 98, 76, 45, 39, 39, 24, 15, 25, 6, 0, 0, 0];  // 沒申請，共 670 戶
+  var M = [2, 6, 8, 14, 28, 32, 31, 36, 35, 23, 25, 35, 20, 35, 0, 0, 0];    // 被選中的對手，重複的照次數算，共 330 份
+  var MAXC = 0.6846;                                                        // 沒申請組的最高分
+  var MSG = {
+    pre: '配對前：沒申請的（下）大多擠在左邊、分數低；有申請的（上）偏右。兩組長得不一樣，直接比就是拿「本來就不太會申請的人」來比。',
+    post: '配對後：下面換成「被選中當對手」的沒申請農戶，同一戶被選好幾次就算好幾次。形狀幾乎跟上面一樣，這就是配對要做到的事。只有灰色區對不上：有 16 戶的分數比所有沒申請的都高，找不到一樣高的對手，只能硬配給 0.65～0.70 那幾戶，所以那一格特別高。'
+  };
+  var X0 = 44, X1 = 624, Y0 = 136, H = 110, TOP = 16;
+  var BW = (X1 - X0) / T.length;
+  function sx(p){ return X0 + (X1 - X0) * p / 0.85; }
+  function sh(v){ return H * v / TOP; }
+  function sum(a){ var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s; }
+
+  function render(mode){
+    var svg = q('#psm-dist-svg');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var low = mode === 'post' ? M : C;
+    var nT = sum(T), nL = sum(low);
+    var bx = sx(MAXC);
+    svg.appendChild(el('rect', { x: bx, y: Y0 - H - 6, width: X1 - bx, height: 2 * H + 12, fill: '#e6e0d5', opacity: 0.6 }));
+    svg.appendChild(el('text', { 'class': 'bl', x: (bx + X1) / 2, y: Y0 - H + 12, 'text-anchor': 'middle' }, '找不到'));
+    svg.appendChild(el('text', { 'class': 'bl', x: (bx + X1) / 2, y: Y0 - H + 32, 'text-anchor': 'middle' }, '對手'));
+    [5, 10, 15].forEach(function(g){
+      [-1, 1].forEach(function(s){
+        var yy = Y0 - s * sh(g);
+        svg.appendChild(el('line', { x1: X0, x2: X1, y1: yy, y2: yy, stroke: '#ece7de', 'stroke-dasharray': '3 3' }));
+        svg.appendChild(el('text', { 'class': 'tick', x: X0 - 6, y: yy + 4, 'text-anchor': 'end' }, g + '%'));
+      });
+    });
+    T.forEach(function(n, i){
+      var lo = (i * 0.05).toFixed(2), hi = ((i + 1) * 0.05).toFixed(2);
+      var pT = 100 * n / nT, pL = 100 * low[i] / nL;
+      var r1 = el('rect', { x: X0 + i * BW + 1.5, y: Y0 - sh(pT), width: BW - 3, height: sh(pT), fill: '#C07A2C', rx: 1.5 });
+      r1.appendChild(el('title', {}, lo + '～' + hi + '：有申請 ' + pT.toFixed(1) + '%（' + n + ' 戶）'));
+      svg.appendChild(r1);
+      var r2 = el('rect', { x: X0 + i * BW + 1.5, y: Y0, width: BW - 3, height: sh(pL), fill: '#4E6E86', rx: 1.5 });
+      r2.appendChild(el('title', {}, lo + '～' + hi + '：' + (mode === 'post' ? '被選中的對手 ' : '沒申請 ') + pL.toFixed(1) + '%（' + low[i] + (mode === 'post' ? ' 份）' : ' 戶）')));
+      svg.appendChild(r2);
+    });
+    svg.appendChild(el('line', { x1: X0, x2: X1, y1: Y0, y2: Y0, stroke: '#8a8378', 'stroke-width': 1 }));
+    for (var t = 0; t <= 8; t++) {
+      svg.appendChild(el('text', { 'class': 'tick', x: sx(t / 10), y: Y0 + H + 24, 'text-anchor': 'middle' }, (t / 10).toFixed(1)));
+    }
+    svg.appendChild(el('text', { 'class': 'tick', x: X1, y: Y0 + H + 40, 'text-anchor': 'end' }, '傾向分數（會申請的機率）'));
+    q('#psm-dist-low').innerHTML = '<i class="sw" style="background:#4E6E86"></i>' + (mode === 'post' ? '被選中的對手（往下，330 份）' : '沒申請（往下，670 戶）');
+    q('#psm-dist-out').textContent = MSG[mode];
+    svg.setAttribute('aria-label', '傾向分數分布，' + (mode === 'post' ? '配對後' : '配對前'));
+    root.querySelectorAll('.seg button').forEach(function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === mode));
+    });
+  }
+  root.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){ render(b.getAttribute('data-m')); });
+  });
+  render('pre');
+})();
+</script>
+</div>
+    </div>
+
+    <h3>⑤ 算 ATT</h3>
+    <p>三對農戶 2022 年的化肥用量（公斤/公頃）：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>配對</th><th>申請</th><th>沒申請</th></tr></thead>
+        <tbody>
+          <tr><td>C × 乙</td><td>430</td><td>530</td></tr>
+          <tr><td>D × 丙</td><td>515</td><td>615</td></tr>
+          <tr><td>E × 丁</td><td>565</td><td>635</td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre><code>ATT ＝ 每一對「申請 − 沒申請」的平均
+
+C × 乙：430 − 530 ＝ −100
+D × 丙：515 − 615 ＝ −100
+E × 丁：565 − 635 ＝ −70
+ATT ＝ (−100 − 100 − 70) ÷ 3 ＝ −270 ÷ 3 ＝ −90</code></pre>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mrow><mover><mtext>ATT</mtext><mo>^</mo></mover><mo>=</mo><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>N</mi><mi>T</mi></msub></mrow></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>T</mi></mrow></munder></mrow><mo>(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>Y</mi><mrow><mi>j</mi><mo>(</mo><mi>i</mi><mo>)</mo></mrow></msub><mo>)</mo></mrow></math></div>
+<ul class="f-legend">
+  <li><i>T</i>＝配到對手的申請戶（這裡是 C、D、E），<i>N</i><sub>T</sub>＝有幾戶（3 戶）。</li>
+  <li><i>j</i>(<i>i</i>)＝第 <i>i</i> 戶配到的對手，例如 C 的對手是乙；<i>Y</i>＝2022 年的化肥用量。</li>
+  <li>ATT 上面戴帽子，表示是用資料算出來的估計值。</li>
+</ul>
+
+    <p>白話：對 C、D、E 這種農戶，申請讓化肥平均少用 90 公斤/公頃。每一對只要相減，三對都算完才一起平均。</p>
+    <p>如果不配對，直接拿 5 戶申請跟 7 戶沒申請的平均比：434 − 660 ＝ −226，大約是 ATT 的 2.5 倍，跟德國那篇銷售額被算成 2.2 倍是同一件事。</p>
+
+    <div class="key">ATT 就是每一對「申請 − 沒申請」的平均；不配對直接比，效果會被算大好幾倍。</div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 13</b><p>申請的 C 用了 430 公斤，配對的乙用了 530 公斤。這一對的效果是多少？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>430 − 530 ＝ −100（C 比乙少用 100 公斤）。</p></div>
+      </details>
+    </div>
+
+    <h3>⑥ 加碼：PSM＋DiD</h3>
+    <p>先看三對在<strong>申請前（2019 年）</strong>的化肥用量：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>配對</th><th>申請 2019</th><th>申請 2022</th><th>沒申請 2019</th><th>沒申請 2022</th></tr></thead>
+        <tbody>
+          <tr><td>C × 乙</td><td>500</td><td>430</td><td>550</td><td>530</td></tr>
+          <tr><td>D × 丙</td><td>580</td><td>515</td><td>630</td><td>615</td></tr>
+          <tr><td>E × 丁</td><td>640</td><td>565</td><td>660</td><td>635</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>面積、年齡、講習都已經配平了，但 2019 年申請組平均 573、沒申請組平均 613，<strong>還沒申請就差了 40</strong>。</p>
+    <p>PSM＋DiD 的做法：配對照舊，但比的不是 2022 年的「水準」，而是 2019 → 2022 的「變化」，也就是 DiD（連回〈<a href="did-event-study.html">DiD 與事件研究法</a>〉那一頁）。德國那篇就是這樣做的。</p>
+<pre><code>每一對的效果 ＝（申請 2022 − 申請 2019）−（沒申請 2022 − 沒申請 2019）
+
+C × 乙：(430 − 500) − (530 − 550) ＝ −70 − (−20) ＝ −50
+D × 丙：(515 − 580) − (615 − 630) ＝ −65 − (−15) ＝ −50
+E × 丁：(565 − 640) − (635 − 660) ＝ −75 − (−25) ＝ −50
+ATT ＝ (−50 − 50 − 50) ÷ 3 ＝ −50</code></pre>
+<div class="formula"><span class="f-tag">原式</span><math display="block"><mrow><mover><mtext>ATT</mtext><mo>^</mo></mover><mo>=</mo><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>N</mi><mi>T</mi></msub></mrow></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>T</mi></mrow></munder></mrow><mo>[</mo><mo>(</mo><msubsup><mi>Y</mi><mi>i</mi><mn>2022</mn></msubsup><mo>−</mo><msubsup><mi>Y</mi><mi>i</mi><mn>2019</mn></msubsup><mo>)</mo><mo>−</mo><mo>(</mo><msubsup><mi>Y</mi><mrow><mi>j</mi><mo>(</mo><mi>i</mi><mo>)</mo></mrow><mn>2022</mn></msubsup><mo>−</mo><msubsup><mi>Y</mi><mrow><mi>j</mi><mo>(</mo><mi>i</mi><mo>)</mo></mrow><mn>2019</mn></msubsup><mo>)</mo><mo>]</mo></mrow></math></div>
+<ul class="f-legend">
+  <li>跟上面的 ATT 一樣是「每一對相減、再平均」，只是 <i>Y</i> 換成每戶自己「2022 減 2019」的變化。</li>
+  <li>右上角的 2022、2019 是年份，不是次方。</li>
+</ul>
+
+    <p>為什麼從 −90 變成 −50？差的那 40，就是「還沒申請就少用的 40」。這三戶申請的，可能本來就比較有環保意識、比較省化肥；面積、年齡、講習都配平了，但這份心意資料裡沒有，配對扣不掉。⑤ 只看 2022 年，等於把這 40 也算成補助的功勞；⑥ 改比變化，每戶都跟自己的 2019 年比，本來就少用的 40 前後都在，一減就消掉了。</p>
+    <p>讀書會版：小美比較拼，本來就比小華多考 3 分（看不到）。只比期末，讀書會的效果會被算大；改比「期中到期末各進步多少」，那 3 分期中、期末都在，就減掉了。</p>
+    <p>因為資料是我們編的，知道<strong>真正的效果就是 −50</strong>。三種算法差在扣掉了什麼：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>算法</th><th>結果</th><th>裡面混了什麼</th></tr></thead>
+        <tbody>
+          <tr><td>直接比 2022</td><td>−226</td><td>效果 −50 ＋ 看不到的 −40 ＋ 看得到的條件 −136</td></tr>
+          <tr><td>PSM（⑤）</td><td>−90</td><td>效果 −50 ＋ 看不到的 −40</td></tr>
+          <tr><td>PSM＋DiD（⑥）</td><td class="hl">−50</td><td>只剩效果</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>要注意：DiD 只扣得掉「不會隨時間變」的差異。如果申請的農戶本來就一年比一年更省，DiD 也扣不掉。德國那篇的註腳也是這樣寫的：只要看不到的差異不隨時間變，就不會讓結果歪掉。</p>
+
+    <div class="key">PSM＋DiD＝先用配對扣掉看得到的差異，再用 DiD 扣掉看不到、但不隨時間變的差異。</div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 14</b><p>申請的 C 自己少用了 70 公斤，配對的乙自己少用了 20 公斤。C 比乙多少用了幾公斤？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>50 公斤（−70 − (−20) ＝ −50），這就是 PSM＋DiD 算出來的效果。</p></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ 第四關 ============ -->
+  <section class="stage" id="s4">
+    <span class="stage-tag">第四關</span>
+    <h2>Stata 實作</h2>
+    <p><strong>練習資料</strong>：psm_farm.dta（教學用假設資料，跟第三關同一個故事，放大成 1,000 戶）。因為是我們編的，知道真正的效果是 <strong>−50</strong>（申請讓化肥每公頃少用 50 公斤），可以檢查 PSM 有沒有算對。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>變數</th><th>意思</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>農戶編號</td></tr>
+          <tr><td><code>apply</code></td><td>2020 年有沒有申請綠色環境給付（1＝有）</td></tr>
+          <tr><td><code>area</code></td><td>耕作面積（公頃，2019 年）</td></tr>
+          <tr><td><code>age</code></td><td>農民年齡（2019 年）</td></tr>
+          <tr><td><code>training</code></td><td>2019 年以前有沒有上過友善耕作講習（1＝有）</td></tr>
+          <tr><td><code>fert2019</code></td><td>2019 年化肥用量（公斤/公頃，申請前）</td></tr>
+          <tr><td><code>fert2022</code></td><td>2022 年化肥用量（公斤/公頃，申請後）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>拿資料，兩種都可以</h3>
+    <ul>
+      <li>下載：<a href="data/psm_farm.dta" download>下載練習資料 psm_farm.dta</a>（教學用假設資料）</li>
+      <li>不用下載，Stata 直接讀：<code>use "https://yy60716-crab.github.io/my-site/data/psm_farm.dta", clear</code></li>
+    </ul>
+    <p><strong>指令在做什麼？</strong> 每個指令的白話說明（連 log、clear all、capture 這些雜務指令），都放在共用頁「<a href="stata-cheatsheet.html">Stata 基本指令小抄</a>」，這一關只放 code 和結果怎麼讀。</p>
+
+    <h3>do 檔</h3>
+    <p>整份 do 檔直接下載，用 Stata 16 打開就能跑（只要把 <code>global work</code> 那一行改成你的資料夾）：</p>
+    <a class="dl" href="data/psm_lesson4.do" download>⬇ 下載 do 檔 psm_lesson4.do</a>
+    <details class="out"><summary>展開 do 檔完整 code</summary>
+<pre><code>* ====================================================================
+* PSM <span class="w2">第</span><span class="w2">四</span><span class="w2">關</span><span class="w2">：</span>Stata <span class="w2">實</span><span class="w2">作</span>
+* <span class="w2">資</span><span class="w2">料</span><span class="w2">：</span>psm_farm.dta<span class="w2">（</span><span class="w2">教</span><span class="w2">學</span><span class="w2">用</span><span class="w2">假</span><span class="w2">設</span><span class="w2">資</span><span class="w2">料</span><span class="w2">）</span><span class="w2">，</span><span class="w2">真</span><span class="w2">正</span><span class="w2">效</span><span class="w2">果</span><span class="w2">＝</span><span class="w2">化</span><span class="w2">肥</span><span class="w2">每</span><span class="w2">公</span><span class="w2">頃</span> -50
+* <span class="w2">註</span><span class="w2">解</span><span class="w2">裡</span><span class="w2">的</span><span class="w2">數</span><span class="w2">字</span><span class="w2">：</span><span class="w2">用</span> Stata 16 <span class="w2">跑</span><span class="w2">出</span><span class="w2">來</span><span class="w2">的</span><span class="w2">結</span><span class="w2">果</span>
+* ====================================================================
+
+clear all
+set more off
+capture log close
+
+global work "C:\<span class="w2">你</span><span class="w2">的</span><span class="w2">資</span><span class="w2">料</span><span class="w2">夾</span>"    // <span class="w2">改</span><span class="w2">成</span><span class="w2">你</span><span class="w2">的</span><span class="w2">資</span><span class="w2">料</span><span class="w2">夾</span><span class="w2">：</span>log <span class="w2">和</span><span class="w2">圖</span><span class="w2">存</span><span class="w2">在</span><span class="w2">這</span><span class="w2">裡</span>
+
+log using "$work/psm_lesson4.log", replace text
+
+* ====================================================================
+* <span class="w2">讀</span><span class="w2">資</span><span class="w2">料</span>
+* ====================================================================
+use "https://yy60716-crab.github.io/my-site/data/psm_farm.dta", clear
+des
+sum                     // 1,000 <span class="w2">戶</span>
+tab apply               // <span class="w2">沒</span><span class="w2">申</span><span class="w2">請</span> 670<span class="w2">、</span><span class="w2">有</span><span class="w2">申</span><span class="w2">請</span> 330
+tabstat area age training fert2019, by(apply) statistics(mean)
+* <span class="w2">有</span><span class="w2">申</span><span class="w2">請</span> vs <span class="w2">沒</span><span class="w2">申</span><span class="w2">請</span><span class="w2">：</span>area 1.15 vs 1.55<span class="w2">、</span>age 57.4 vs 61.4<span class="w2">、</span>training .59 vs .35<span class="w2">、</span>fert2019 400.3 vs 482.3
+
+* ====================================================================
+* <span class="w2">不</span><span class="w2">配</span><span class="w2">對</span><span class="w2">，</span><span class="w2">直</span><span class="w2">接</span><span class="w2">比</span>
+* ====================================================================
+regress fert2022 apply          // -136.8
+
+* ====================================================================
+* ① <span class="w2">估</span><span class="w2">傾</span><span class="w2">向</span><span class="w2">分</span><span class="w2">數</span>
+* ====================================================================
+logit apply area age training   // area -0.79<span class="w2">、</span>age -0.03<span class="w2">、</span>training +1.02
+predict ps, pr
+sum ps if apply == 1            // <span class="w2">平</span><span class="w2">均</span> .418<span class="w2">，</span><span class="w2">最</span><span class="w2">高</span> .815
+sum ps if apply == 0            // <span class="w2">平</span><span class="w2">均</span> .287<span class="w2">，</span><span class="w2">最</span><span class="w2">高</span> .685
+
+* ====================================================================
+* ③⑤ <span class="w2">配</span><span class="w2">對</span><span class="w2">＋</span>ATT
+* ====================================================================
+teffects psmatch (fert2022) (apply area age training), atet   // ATET -81.6<span class="w2">（</span>SE 5.2<span class="w2">）</span>
+
+* ====================================================================
+* ④ <span class="w2">平</span><span class="w2">衡</span><span class="w2">檢</span><span class="w2">定</span>
+* ====================================================================
+tebalance summarize             // <span class="w2">配</span><span class="w2">對</span><span class="w2">後</span> std diff<span class="w2">：</span>area -.089<span class="w2">、</span>age -.025<span class="w2">、</span>training -.087
+
+* ====================================================================
+* ② <span class="w2">共</span><span class="w2">同</span><span class="w2">支</span><span class="w2">撐</span><span class="w2">圖</span>
+* ====================================================================
+teffects overlap, ptlevel(1)    // Stata 18 <span class="w2">以</span><span class="w2">後</span><span class="w2">改</span><span class="w2">名</span> teoverlap
+graph export "$work/overlap.png", replace
+
+* ====================================================================
+* ⑥ PSM<span class="w2">＋</span>DiD
+* ====================================================================
+gen double dfert = fert2022 - fert2019
+label var dfert "<span class="w2">化</span><span class="w2">肥</span><span class="w2">用</span><span class="w2">量</span><span class="w2">變</span><span class="w2">化</span><span class="w2">（</span>2022-2019<span class="w2">）</span>"
+regress dfert apply                                       // -54.9
+teffects psmatch (dfert) (apply area age training), atet  // ATET -49.8<span class="w2">（</span>SE 1.8<span class="w2">）</span>
+
+* ====================================================================
+* <span class="w2">加</span><span class="w2">碼</span><span class="w2">：</span>psmatch2<span class="w2">（</span>1 <span class="w2">對</span> 1<span class="w2">、</span><span class="w2">不</span><span class="w2">放</span><span class="w2">回</span><span class="w2">、</span>caliper 0.05<span class="w2">）</span>
+* ====================================================================
+capture which psmatch2
+if _rc ssc install psmatch2
+set seed 20261216
+gen double u = runiform()
+sort u
+psmatch2 apply area age training, outcome(fert2022 dfert) logit ///
+    neighbor(1) noreplacement caliper(0.05) common    // ATT -76.5<span class="w2">、</span>-51.0<span class="w2">；</span>47 <span class="w2">戶</span><span class="w2">沒</span><span class="w2">配</span><span class="w2">到</span>
+pstest area age training, both   // <span class="w2">配</span><span class="w2">對</span><span class="w2">後</span> %bias<span class="w2">：</span>area -3.7<span class="w2">、</span>age 11.4<span class="w2">（</span><span class="w2">超</span><span class="w2">過</span> 10%<span class="w2">）</span><span class="w2">、</span>training -3.6
+psgraph
+graph export "$work/psgraph.png", replace
+
+* ====================================================================
+* <span class="w2">加</span><span class="w2">碼</span><span class="w2">：</span><span class="w2">每</span><span class="w2">戶</span><span class="w2">配</span> 3 <span class="w2">個</span><span class="w2">、</span><span class="w2">算</span> ATE
+* ====================================================================
+teffects psmatch (fert2022) (apply area age training), nneighbor(3)   // ATE -78.2<span class="w2">（</span>SE 4.7<span class="w2">）</span>
+
+log close</code></pre>
+    </details>
+    <p>do 檔的順序跟第三關一樣，只有 ② 共同支撐、④ 平衡檢定放到配對之後：Stata 要先跑完配對，才能畫分布圖、做驗收。</p>
+
+    <h3>主指令長這樣</h3>
+<pre><code>teffects psmatch (fert2022) (apply area age training), atet</code></pre>
+    <ul>
+      <li><code>(fert2022)</code>：結果，要比的東西（2022 年化肥用量）</li>
+      <li><code>(apply area age training)</code>：第一個是有沒有申請，後面是算傾向分數的條件，Stata 會自己跑 logit</li>
+      <li><code>atet</code>：估 ATT；<strong>不寫的話預設是 ATE</strong></li>
+      <li>另外兩個預設：每戶配 1 個最近的（<code>nneighbor(1)</code>），而且一律放回。想要不放回、加 caliper，就用 psmatch2。</li>
+    </ul>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 15</b><p>每戶配 3 個替身取平均，跟只配 1 個比，好處是什麼？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>比較穩，不會被一個人的運氣帶偏（萬一唯一的替身那天剛好失常）；代價是第 2、3 個沒那麼像。Stata 寫 <code>nneighbor(3)</code>。</p></div>
+      </details>
+    </div>
+
+    <h3>先看大方向：四種算法 vs 真正的 −50</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>做法</th><th>指令</th><th>結果</th><th>跟 −50 差</th></tr></thead>
+        <tbody>
+          <tr><td>直接比 2022 的化肥</td><td><code>regress fert2022 apply</code></td><td>−136.8</td><td>86.8</td></tr>
+          <tr><td>PSM，只看 2022</td><td><code>teffects psmatch (fert2022) …, atet</code></td><td>−81.6</td><td>31.6</td></tr>
+          <tr><td>不配對的 DiD（看 2019 到 2022 的變化）</td><td><code>regress dfert apply</code></td><td>−54.9</td><td>4.9</td></tr>
+          <tr><td>PSM＋DiD</td><td><code>teffects psmatch (dfert) …, atet</code></td><td class="hl">−49.8</td><td>0.2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>跟第三關手算的 −226、−90、−50 是同一個故事：</p>
+    <ul>
+      <li><strong>直接比</strong>：申請的人本來就田比較小、比較年輕、比較多上過講習，這種人化肥本來就用得少，「本來就少」也被算成補助的功勞。</li>
+      <li><strong>PSM</strong>：把看得到的三個條件配平，拿掉一大塊；剩下的 31.6 大多來自資料裡沒有的環保意識。</li>
+      <li><strong>PSM＋DiD</strong>：改看每戶自己 2019 到 2022 的變化，環保意識這種不太會變的個性就被減掉了。</li>
+    </ul>
+    <p><strong>不配對的 DiD 已經只差 4.9，為什麼還要先配對？</strong> 這份資料裡，小田就算沒有給付，2019 到 2022 的化肥本來就減得比較多；申請的又大多是小田（logit 裡 area 是負的）。不配對的 DiD 把「小田本來就會多減」也算成給付的效果。先配對讓小田配小田，兩邊本來的走勢一樣，DiD 才站得住，這就是 DiD 的平行趨勢。德國那篇也比過：不配對的 DiD，銷售額的效果是 0.056，配對後只剩 0.025。</p>
+
+    <div class="widget">
+      <p class="widget-hint">🎮 按四個按鈕，看每種算法離真正的 −50（紅色虛線）多遠。</p>
+<div class="psm-bar" id="psm-bar">
+<style>
+.psm-bar{--ink:#2d2a26;--muted:#6f685d;--line:#ece7de;--surface:#ffffff;--soft:#f6f3ed;--sea:#4E6E86;--warn:#C07A2C;--ok:#4F7A61;color:var(--ink);font-variant-numeric:tabular-nums;max-width:640px}
+.psm-bar .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.psm-bar .seg button{font:inherit;font-size:14px;padding:6px 12px;border:0;background:var(--surface);color:var(--muted);cursor:pointer}
+.psm-bar .seg button[aria-pressed="true"]{background:var(--sea);color:var(--surface)}
+.psm-bar .seg button:focus-visible{outline:2px solid var(--warn);outline-offset:-2px}
+.psm-bar svg{display:block;width:100%;height:auto}
+.psm-bar svg text{font-family:inherit}
+.psm-bar .tick{font-size:11px;fill:var(--muted)}
+.psm-bar .nm{font-size:13px;fill:var(--ink)}
+.psm-bar .val{font-size:13px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:#faf8f4;stroke-width:4px;stroke-linejoin:round}
+.psm-bar .truth{font-size:12px;fill:#A8452F;font-weight:600}
+.psm-bar .out{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:15px;line-height:1.8;margin-top:6px}
+.psm-bar .fine{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+@media (max-width:560px){.psm-bar .tick{font-size:18px}.psm-bar .nm{font-size:20px}.psm-bar .val{font-size:19px}.psm-bar .truth{font-size:19px}}
+</style>
+<div class="seg" role="group" aria-label="選一種算法">
+  <button type="button" data-k="0" aria-pressed="true">直接比</button>
+  <button type="button" data-k="1" aria-pressed="false">PSM</button>
+  <button type="button" data-k="2" aria-pressed="false">不配對的 DiD</button>
+  <button type="button" data-k="3" aria-pressed="false">PSM＋DiD</button>
+</div>
+<svg id="psm-bar-svg" viewBox="0 0 640 210" role="img" aria-label="四種算法的結果和真正的效果 −50"></svg>
+<div class="out" id="psm-bar-out" aria-live="polite"></div>
+<p class="fine">教學用假設資料（psm_farm.dta），真正的效果設定為 −50（化肥每公頃少用 50 公斤）。四個數字都是用 Stata 16 跑出來的。</p>
+<script>
+(function(){
+  var root = document.getElementById('psm-bar');
+  if (!root) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  function q(s){ return root.querySelector(s); }
+  function el(tag, attrs, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var D = [
+    { name: '直接比', cmd: 'regress fert2022 apply', v: -136.8,
+      msg: '<b>直接比 −136.8</b>：效果 −50，加上「看得到的差異」（申請的多是田小、比較年輕、上過講習的，本來就少用化肥），再加上看不到的環保意識，全部混在一起，多算了 86.8。' },
+    { name: 'PSM', cmd: 'teffects psmatch (fert2022) …, atet', v: -81.6,
+      msg: '<b>PSM −81.6</b>：面積、年齡、講習配平了，拿掉一大塊。剩下的 31.6 大多是資料裡沒有的環保意識，配對扣不掉。p 值 0.000 很顯著，可是信賴區間 −91.8～−71.4 沒蓋到 −50：顯著不代表沒歪。' },
+    { name: '不配對的 DiD', cmd: 'regress dfert apply', v: -54.9,
+      msg: '<b>不配對的 DiD −54.9</b>：改比 2019 到 2022 的變化，不會變的環保意識被減掉了。可是申請的多是小田，小田本來就減得比較多，兩組走勢不平行，還差 4.9。' },
+    { name: 'PSM＋DiD', cmd: 'teffects psmatch (dfert) …, atet', v: -49.8,
+      msg: '<b>PSM＋DiD −49.8</b>：先配對（小田配小田，兩邊本來的走勢一樣），再比變化（減掉不會變的環保意識），幾乎就是真正的 −50，信賴區間 −53.3～−46.3 也蓋到了。' }
+  ];
+  var X0 = 150, X1 = 620, TOPY = 34, ROW = 38;
+  function sx(v){ return X1 + (X1 - X0) * v / 150; }
+  function fmt(v){ return (v < 0 ? '−' : '') + Math.abs(v).toFixed(1); }
+
+  function render(k){
+    var svg = q('#psm-bar-svg');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    [-150, -100, -50, 0].forEach(function(t){
+      svg.appendChild(el('line', { x1: sx(t), x2: sx(t), y1: TOPY - 6, y2: TOPY + 4 * ROW, stroke: '#ece7de' }));
+      svg.appendChild(el('text', { 'class': 'tick', x: sx(t), y: TOPY + 4 * ROW + 16, 'text-anchor': 'middle' }, t === 0 ? '0' : fmt(t).replace('.0', '')));
+    });
+    D.forEach(function(d, i){
+      var y = TOPY + i * ROW;
+      var on = i === k;
+      var g = el('g', { opacity: on ? 1 : 0.38 });
+      svg.appendChild(el('text', { 'class': 'nm', x: 4, y: y + 19, 'font-weight': on ? 600 : 400, style: on ? '' : 'fill:#6f685d' }, d.name));
+      var r = el('rect', { x: sx(d.v), y: y + 6, width: sx(0) - sx(d.v), height: 20, rx: 3, fill: i === 3 ? '#4F7A61' : '#4E6E86' });
+      r.appendChild(el('title', {}, d.name + '（' + d.cmd + '）：' + fmt(d.v)));
+      g.appendChild(r);
+      svg.appendChild(g);
+    });
+    var tx = sx(-50);
+    svg.appendChild(el('line', { x1: tx, x2: tx, y1: TOPY - 6, y2: TOPY + 4 * ROW, stroke: '#A8452F', 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+    svg.appendChild(el('text', { 'class': 'truth', x: tx, y: TOPY - 12, 'text-anchor': 'middle' }, '真正的效果 −50'));
+    D.forEach(function(d, i){
+      var y = TOPY + i * ROW;
+      svg.appendChild(el('text', { 'class': 'val', x: sx(d.v) - 6, y: y + 21, 'text-anchor': 'end', style: i === k ? '' : 'fill:#6f685d' }, fmt(d.v)));
+    });
+    q('#psm-bar-out').innerHTML = D[k].msg;
+    root.querySelectorAll('.seg button').forEach(function(b){
+      b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-k')) === k));
+    });
+  }
+  root.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){ render(Number(b.getAttribute('data-k'))); });
+  });
+  render(0);
+})();
+</script>
+</div>
+    </div>
+
+    <div class="key">PSM 拿掉看得到的差異，DiD 再拿掉看不到、但不會變的差異，兩個一起用才接近真相。</div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 16</b><p>參加讀書會的多是中後段同學，本來就比較容易進步。直接比「進步了幾分」，讀書會的效果會被算大還是算小？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>算大。兩組本來的進步速度不一樣（走勢不平行）；先配對（中後段配中後段）再比進步，剩下的才是讀書會的功勞。農戶資料也一樣：不配對的 DiD −54.9，PSM＋DiD −49.8，真正的效果是 −50。</p></div>
+      </details>
+    </div>
+
+    <h3>讀輸出 1：配對結果表（teffects psmatch）</h3>
+<details class="out"><summary>展開 Stata 輸出（teffects psmatch）</summary>
+<pre><code>Treatment-effects estimation                   Number of obs      =      1,000
+Estimator      : propensity-score matching     Matches: requested =          1
+Outcome model  : matching                                     min =          1
+Treatment model: logit                                        max =          2
+-------------------------------------------------------------------------------------
+                    |              AI Robust
+           fert2022 |      Coef.   Std. Err.      z    P&gt;|z|     [95% Conf. Interval]
+--------------------+----------------------------------------------------------------
+ATET                |
+              apply |
+(<span class="w2">有</span><span class="w2">申</span><span class="w2">請</span> vs <span class="w2">沒</span><span class="w2">申</span><span class="w2">請</span>)  |   -81.5697   5.205711   -15.67   0.000     -91.7727   -71.36669
+-------------------------------------------------------------------------------------</code></pre>
+    </details>
+    <h4>怎麼讀</h4>
+    <ul>
+      <li><strong>樣本數</strong>：Number of obs ＝ 1,000（有申請 330 戶、沒申請 670 戶；效果講的是有申請的 330 戶）</li>
+      <li><strong>顯著性</strong>：P&gt;|z| ＝ 0.000，小於 0.05，顯著</li>
+      <li><strong>係數</strong>：ATET 的 Coef. ＝ −81.6：有申請的農戶，化肥每公頃比「沒申請的話」少用 81.6 公斤</li>
+      <li>提醒：ATET 就是 ATT。顯著不代表沒歪：真正的效果是 −50，信賴區間 −91.8～−71.4 沒蓋到它（PSM＋DiD 那次是 −49.8，區間 −53.3～−46.3 就蓋到了）。</li>
+    </ul>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 17</b><p>補習班廣告：「補習的學生比沒補習的平均高 20 分，p 值 0.000，超級顯著！所以補習讓人多考 20 分。」這句話哪裡有問題？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>p 值只說明差距不是 0；20 分裡可能混了「本來就比較認真」的部分。顯著不代表數字沒有歪（農戶資料：teffects 的 −81.6 很顯著，但真正的效果是 −50）。</p></div>
+      </details>
+    </div>
+
+    <h3>讀輸出 2：平衡檢定表（tebalance summarize）</h3>
+<details class="out"><summary>展開 Stata 輸出（tebalance summarize）</summary>
+<pre><code>note: refitting the model using the generate() option
+
+  Covariate balance summary
+                                                   Raw      Matched
+                          -----------------------------------------
+                          Number of obs =        1,000          660
+                          Treated obs   =          330          330
+                          Control obs   =          670          330
+                          -----------------------------------------
+
+  -----------------------------------------------------------------
+                  |Standardized differences          Variance ratio
+                  |        Raw     Matched           Raw    Matched
+  ----------------+------------------------------------------------
+             area |  -.5043698   -.0887483      .4525012   .8515756
+              age |  -.3867691   -.0254183      1.131069   1.297876
+         training |   .4951369   -.0870162      1.063169   1.040966
+  -----------------------------------------------------------------</code></pre>
+    </details>
+    <h4>怎麼讀（這張是驗收表，沒有係數和顯著性）</h4>
+    <ul>
+      <li><strong>樣本數</strong>：配對前（Raw）1,000 戶；配對後（Matched）660 ＝ 有申請 330 戶＋對手 330 份（同一戶沒申請的被重複選到，就算好幾份）</li>
+      <li><strong>過關標準</strong>：Matched 那欄的 Standardized differences（標準化差異）絕對值都小於 0.1 就過關（0.1 就是第三關的 10%）。area −0.089、age −0.025、training −0.087，都過了 ✅（配對前是 −0.50、−0.39、0.50）</li>
+      <li>第一行的 note 是 Stata 自己重算一次模型，不是錯誤。</li>
+    </ul>
+    <h4>右邊的 Variance ratio（變異數比），三句話帶過</h4>
+    <ul>
+      <li>標準化差異看兩組的「平均」像不像，變異數比看「分散程度」像不像。</li>
+      <li>為什麼平均像了還要看？兩組農民平均都是 60 歲，可是一組大家都在 55～65 歲，另一組有 30 歲也有 90 歲，平均一樣，組成還是不一樣。</li>
+      <li>越接近 1 越好，常用的標準是 0.5 到 2 之間（Rubin 2001；Stuart 2010 整理）。這裡配對後是 0.85、1.30、1.04，都在範圍內 ✅</li>
+    </ul>
+
+    <h3>讀輸出 3：共同支撐圖（teffects overlap）</h3>
+    <details class="out"><summary>展開 Stata 圖（teffects overlap）</summary>
+    <figure class="shot">
+      <img src="images/psm_overlap.png" alt="teffects overlap 畫的共同支撐圖：橫軸是有申請的機率，紅線（有申請）和藍線（沒申請）大部分疊在一起，0.7 以上只剩紅線。" loading="lazy">
+    </figure>
+    </details>
+    <p><strong>怎麼讀</strong>：這張是圖，重點只有一個：<strong>兩條曲線有沒有疊在一起</strong>。</p>
+    <ul>
+      <li>橫軸是「有申請的機率」（do 檔加了 <code>ptlevel(1)</code>；不加的話 Stata 預設畫「沒申請的機率」，圖會左右顛倒）。</li>
+      <li>中間大部分：紅線（有申請）和藍線（沒申請）疊在一起，找得到對手 ✅</li>
+      <li>右邊大約 0.7 以上：只剩紅線。這些是最會申請的農戶，找不到分數一樣高的對手（用資料算是 16 戶）。</li>
+      <li>左邊幾乎都是藍線，沒關係：估 ATT 只幫有申請的找對手，沒申請的多出來用不到而已，就像第三關的戊、己、庚。</li>
+      <li>小提醒：曲線是平滑過的，兩端會稍微畫到 0 以下，不是真的有負的機率。teffects 沒加 caliper，那 16 戶還是會硬配一個最近、但其實不太像的對手；psmatch2 加 common 和 caliper 才會把他們丟掉。</li>
+    </ul>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 18</b><p>共同支撐圖上，有一段只有「有申請」的曲線，「沒申請」的曲線完全沒有。這段的農戶會怎樣？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>找不到對手（在共同支撐外面），要丟掉或特別小心；結果也不代表這些人。</p></div>
+      </details>
+    </div>
+
+    <h3>讀輸出 4：psmatch2 的結果（1 對 1、不放回、caliper 0.05）</h3>
+    <p>psmatch2 一開始會把 logit 再印一次，跟步驟 ① 一樣，跳過就好。</p>
+<details class="out"><summary>展開 Stata 輸出（psmatch2）</summary>
+<pre><code>----------------------------------------------------------------------------------------
+        Variable     Sample |    Treated     Controls   Difference         S.E.   T-stat
+----------------------------+-----------------------------------------------------------
+        fert2022  Unmatched | 329.090909   465.922388  -136.831479   6.97750927   -19.61
+                        ATT | 343.713781   420.194346  -76.4805654   8.34413122    -9.17
+----------------------------+-----------------------------------------------------------
+           dfert  Unmatched |-71.2181818   -16.361194  -54.8569878   1.51690666   -36.16
+                        ATT |-70.1590106  -19.1872792  -50.9717314   1.91206255   -26.66
+----------------------------+-----------------------------------------------------------
+Note: S.E. does not take into account that the propensity score is estimated.
+      Use ai(#) for Abadie-Imbens analytical matching standard errors.
+
+ psmatch2: |   psmatch2: Common
+ Treatment |        support
+assignment | Off suppo  On suppor |     Total
+-----------+----------------------+----------
+ Untreated |         0        670 |       670 
+   Treated |        47        283 |       330 
+-----------+----------------------+----------
+     Total |        47        953 |     1,000 </code></pre>
+    </details>
+    <h4>怎麼讀</h4>
+    <ul>
+      <li><strong>樣本數</strong>：看下面那張小表。有申請的 330 戶，配到對手（On support）283 戶，沒配到（Off support）47 戶：16 戶分數比所有沒申請的都高；另外 31 戶是因為不放回，分數高的地方對手不夠分，被先配的人用掉了。</li>
+      <li><strong>係數</strong>：psmatch2 不叫 Coef.，看 <strong>ATT 那一行的 Difference</strong>：只看 2022 是 −76.5，PSM＋DiD（dfert）是 −51.0。跟 teffects 的 −81.6 不一樣，是因為配法不同（不放回、有 caliper），而且只算配到的 283 戶。Unmatched 那一行是不配對直接比，跟 regress 一樣（−136.8、−54.9）。</li>
+      <li><strong>顯著性</strong>：psmatch2 沒有 p 值，只給 T-stat，絕對值大於 1.96 就是 5% 顯著：−9.17、−26.66 都顯著。不過 Note 說它的標準誤沒有考慮「分數是估出來的」，T-stat 參考就好；要報告顯著性，用 teffects 的。</li>
+    </ul>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 19</b><p>psmatch2 的 ATT −76.5，是哪些農戶的效果？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>配到對手的 283 戶，不是全部 330 戶；沒配到的 47 戶不在裡面。</p></div>
+      </details>
+    </div>
+
+    <h3>讀輸出 5：psmatch2 的平衡表（pstest）和圖（psgraph）</h3>
+<details class="out"><summary>展開 Stata 輸出（pstest）</summary>
+<pre><code>----------------------------------------------------------------------------------------
+                Unmatched |       Mean               %reduct |     t-test    |  V(T)/
+Variable          Matched | Treated Control    %bias  |bias| |    t    p&gt;|t| |  V(C)
+--------------------------+----------------------------------+---------------+----------
+area                   U  | 1.1498   1.5452    -50.4         |  -7.06  0.000 |  0.45*
+                       M  |  1.224   1.2533     -3.7    92.6 |  -0.54  0.590 |  0.90
+                          |                                  |               |
+age                    U  | 57.397   61.393    -38.7         |  -5.81  0.000 |  1.13
+                       M  | 59.378   58.198     11.4    70.5 |   1.47  0.142 |  1.02
+                          |                                  |               |
+training               U  | .59091   .35075     49.5         |   7.40  0.000 |     .
+                       M  | .52297   .54064     -3.6    92.6 |  -0.42  0.674 |     .
+                          |                                  |               |
+----------------------------------------------------------------------------------------
+* if variance ratio outside [0.81; 1.24] for U and [0.79; 1.26] for M
+
+-----------------------------------------------------------------------------------
+ Sample    | Ps R2   LR chi2   p&gt;chi2   MeanBias   MedBias      B      R     %Var
+-----------+-----------------------------------------------------------------------
+ Unmatched | 0.106    134.18    0.000     46.2      49.5      80.0*   0.81     50
+ Matched   | 0.003      2.47    0.481      6.3       3.7      13.2    0.97      0
+-----------------------------------------------------------------------------------
+* if B&gt;25%, R outside [0.5; 2]</code></pre>
+    </details>
+    <h4>怎麼讀（跟讀輸出 2 一樣是驗收表）</h4>
+    <ul>
+      <li>只看 <strong>M（配對後）那幾行的 %bias</strong>，絕對值小於 10% 過關（讀輸出 2 的 0.1 就是這裡的 10%）。</li>
+      <li>area −3.7% ✅、training −3.6% ✅、<strong>age 11.4% ❌ 沒過</strong>：不放回的時候，最像的對手被先配的人用掉，後面的人只能配比較不像的，年齡就沒對齊。</li>
+      <li>沒過怎麼辦？回頭調整再驗收：例如 logit 多放年齡的平方項、把 caliper 調小，或改用放回（teffects 那次 age 只差 0.025，也就是 2.5%）。</li>
+      <li>進階檢查帶過就好：右邊的 t 檢定，配對後 age 的 p 值 0.142 不顯著，可是 %bias 還是超過 10%。驗收以 %bias 為準，因為 t 檢定會受樣本數影響，不顯著不代表兩組真的像。V(T)/V(C) 是變異數比（讀輸出 2）；最下面整體的小表，有打 * 號的才是沒過，配對後都沒有 *。</li>
+    </ul>
+    <details class="out"><summary>展開 Stata 圖（psgraph）</summary>
+    <figure class="shot">
+      <img src="images/psm_psgraph.png" alt="psgraph 畫的配對結果：下面藍色是沒申請的，上面紅色是有配到的申請戶，綠色是沒配到的 47 戶，集中在 0.6 以上。" loading="lazy">
+    </figure>
+    </details>
+    <p><strong>psgraph 怎麼讀</strong>：橫線下面的藍色是沒申請的，上面紅色是有配到的申請戶，綠色是沒配到的 47 戶。綠色都擠在右邊 0.6 以上：那裡申請的人多、沒申請的人少（藍色越來越矮），對手不夠分；大約 0.7 以上下面完全沒有藍色，就是那 16 戶分數太高的。</p>
+
+    <div class="key">每張輸出只看樣本數、顯著性、係數；驗收表只看配對後的標準化差異（%bias），全部在 10% 以內才算過關。</div>
+
+    <div class="quiz">
+      <div class="q"><b>動動腦 20</b><p>pstest 裡，配對後 age 的 t 檢定 p 值是 0.142（不顯著），但 %bias 是 11.4%。驗收算過了嗎？</p></div>
+      <details><summary>想好了，看答案</summary>
+        <div class="a"><p>沒過。驗收看 %bias，要小於 10%；t 檢定會受樣本數影響，不顯著不代表兩組真的像。</p></div>
+      </details>
+    </div>
+
+    <h3>加碼：每戶配 3 個、算 ATE</h3>
+<details class="out"><summary>展開 Stata 輸出（teffects psmatch, nneighbor(3)）</summary>
+<pre><code>. teffects psmatch (fert2022) (apply area age training), nneighbor(3)
+
+Treatment-effects estimation                   Number of obs      =      1,000
+Estimator      : propensity-score matching     Matches: requested =          3
+Outcome model  : matching                                     min =          3
+Treatment model: logit                                        max =          4
+-------------------------------------------------------------------------------------
+                    |              AI Robust
+           fert2022 |      Coef.   Std. Err.      z    P&gt;|z|     [95% Conf. Interval]
+--------------------+----------------------------------------------------------------
+ATE                 |
+              apply |
+(<span class="w2">有</span><span class="w2">申</span><span class="w2">請</span> vs <span class="w2">沒</span><span class="w2">申</span><span class="w2">請</span>)  |  -78.15133   4.705432   -16.61   0.000    -87.37381   -68.92886
+-------------------------------------------------------------------------------------</code></pre>
+    </details>
+    <h4>怎麼讀</h4>
+    <ul>
+      <li><strong>樣本數</strong>：1,000 戶。ATE 連沒申請的 670 戶也算進去，每戶都要找「另一組」的替身；requested ＝ 3 是每戶配 3 個，max ＝ 4 是有人平手、多用一個。</li>
+      <li><strong>顯著性</strong>：P&gt;|z| ＝ 0.000，顯著</li>
+      <li><strong>係數</strong>：ATE 的 Coef. ＝ −78.2：如果所有農戶都申請，化肥每公頃平均少用 78.2 公斤</li>
+      <li>提醒：這份假資料每戶的真正效果都一樣是 −50，所以真正的 ATT 和 ATE 都是 −50；−81.6 和 −78.2 都被看不到的環保意識帶歪了。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 常見誤會 ============ -->
+  <section class="stage" id="myth">
+    <span class="stage-tag">常見誤會</span>
+    <h2>六個常見誤會</h2>
+    <ol>
+      <li><strong>「PSM 什麼偏誤都能處理」</strong><br>其實只能處理看得到的條件。看不到的（農民的能力、企圖心、環保意識）扣不掉，要搭配 DiD 之類的方法，就像第三關的 −90 變成 −50。德國那篇在結論也自己承認這是限制。</li>
+      <li><strong>「logit 猜得越準越好」</strong><br>傾向分數模型是為了讓兩組像，不是為了預測。猜太準，兩組分數分太開，反而找不到對手。</li>
+      <li><strong>「配完就能直接算效果」</strong><br>一定要先做平衡檢定，沒驗收就不知道兩組像不像。而且要看 %bias（標準化差異），不是看 t 檢定顯不顯著。</li>
+      <li><strong>「條件放越多越好」</strong><br>只能放申請前就有的。申請後才變的（像轉有機）是效果的一部分，放進去會把效果配掉。</li>
+      <li><strong>「p 值很小，係數就是真正的效果」</strong><br>顯著只代表不是 0，不代表沒歪。第四關的 −81.6 很顯著，但真正的效果是 −50。</li>
+      <li><strong>「ATT 就是全體的效果」</strong><br>ATT 只代表有參加、而且配得到對手的人。想知道「大家都參加」會怎樣，要看 ATE。</li>
+    </ol>
+  </section>
+
+  <!-- ============ 總整理 ============ -->
+  <section class="stage" id="sum">
+    <span class="stage-tag">總整理</span>
+    <h2>一次看完</h2>
+
+    <div class="aside">
+      <strong>三句話收尾</strong>
+      <ol style="margin:0">
+        <li>會自己參加的人，本來就跟沒參加的不一樣；直接比，會把「本來就不一樣」也算成效果。</li>
+        <li>PSM 用傾向分數幫每個參加的人找條件很像的對手，配完一定要驗收平衡；結果只代表找得到對手的人。</li>
+        <li>PSM 只扣得掉看得到的差異；看不到、但不會變的，交給 DiD（PSM＋DiD）。</li>
+      </ol>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>步驟</th><th>Stata</th><th>看什麼</th></tr></thead>
+        <tbody>
+          <tr><td>① 估傾向分數</td><td><code>logit</code></td><td>係數只看正負</td></tr>
+          <tr><td>② 共同支撐</td><td><code>teffects overlap</code>、psmatch2 的 <code>common</code></td><td>兩條線有沒有疊在一起</td></tr>
+          <tr><td>③ 配對</td><td><code>teffects psmatch</code>、<code>psmatch2</code></td><td>放不放回、caliper、配幾個</td></tr>
+          <tr><td>④ 平衡檢定</td><td><code>tebalance summarize</code>、<code>pstest</code></td><td>配對後標準化差異小於 0.1（10%）</td></tr>
+          <tr><td>⑤ 算 ATT</td><td><code>teffects psmatch …, atet</code></td><td>樣本數、顯著性、係數</td></tr>
+          <tr><td>⑥ PSM＋DiD</td><td>結果改成變化量（<code>dfert</code>）</td><td>扣掉看不到、但不會變的差異</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>練習資料從頭到尾：直接比 −136.8，PSM −81.6，PSM＋DiD −49.8，真正的效果是 −50。</p>
+
+    <div class="key">先找條件很像的對手，驗收真的像了再比；看不到、但不會變的差異，交給 DiD。</div>
+  </section>
+
+  <!-- ============ 補充 ============ -->
+  <section class="stage" id="extra">
+    <span class="stage-tag">補充</span>
+    <h2>共同支撐、Dehejia 和 Wahba、cattaneo2、下一站 IV</h2>
+
+    <h3>補充 1｜共同支撐：常被漏掉的步驟</h3>
+    <p>第一關那篇論文，正式刊登前有一個 2008 年的研討會版本。兩版對照，剛好看到一個常被漏掉的步驟：</p>
+    <ul>
+      <li>2008 年版沒有正式檢查共同支撐：全文沒有出現 common support，也沒有畫兩組傾向分數的分布、看重疊在哪；平衡只看 t 檢定（配對後的差異在 5% 水準都不顯著）。</li>
+      <li>2009 年正式版同樣沒有單獨一段講共同支撐，主要靠 caliper 把太遠的對手擋掉；標準化偏誤（%bias）寫在註腳，說可以向作者索取。</li>
+    </ul>
+    <p>為什麼這很重要？第三關的 A、第四關的 16 戶就是例子：分數比所有對手都高的人，沒先檢查就會被硬配一個不像的對手（teffects 沒加 caliper 就是這樣）。比較完整的做法是先畫共同支撐圖（第四關讀輸出 3），把找不到對手的丟掉，再說清楚結果只代表剩下的人；平衡則看標準化偏誤，不要只看 t 檢定。</p>
+
+    <h3>補充 2｜PSM 追得上隨機實驗的答案嗎？Dehejia 和 Wahba（1999）</h3>
+    <div class="aside">
+      <strong>這個案例的來頭</strong>
+      <p>1970 年代美國有一個職業訓練計畫（National Supported Work Demonstration，簡稱 NSW），誰能參加是抽籤決定的，所以有「隨機實驗」的標準答案。LaLonde（1986）做了一件很有名的事：把實驗裡的對照組拿掉，改用全國性調查（PSID、CPS）裡的人當對照組，假裝沒有做過實驗，看當時常用的方法算不算得回實驗的答案。結果多半算不回來。</p>
+    </div>
+    <p>Dehejia 和 Wahba（1999）用同一份資料，改用傾向分數配對：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>受訓對 1978 年收入的效果（美元，男性參加者）</th><th>對照組用 PSID-1</th><th>對照組用 CPS-1</th></tr></thead>
+        <tbody>
+          <tr><td>隨機實驗的答案</td><td>1,794</td><td>1,794</td></tr>
+          <tr><td>直接比</td><td>−15,205</td><td>−8,498</td></tr>
+          <tr><td>傾向分數配對</td><td>1,691</td><td>1,582</td></tr>
+          <tr><td>傾向分數配對，再用迴歸調整</td><td>1,473</td><td>1,616</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>直接比的話，受訓反而像是讓收入少了一萬多美元，因為全國調查裡的人跟受訓者本來就差很多；用傾向分數配對之後，答案回到 1,500 上下，很接近實驗的 1,794。作者的結論是：用這個方法，各種設定的估計落在 1,473 到 1,774 美元之間，接近實驗答案。</p>
+    <p>為什麼成功？作者說關鍵是只用對照組裡「跟受訓者可以比」的那一小群，其他的都丟掉，這正是共同支撐。他們也提醒，這套方法成立的前提是「看得到的條件就夠了」（條件獨立假設），看不到的差異還是扣不掉。</p>
+
+    <div class="key">有共同支撐、看得到的條件又夠的時候，PSM 可以很接近實驗的答案；直接比則可能差到連正負號都反了。</div>
+
+    <h3>補充 3｜用真實資料再練一次：cattaneo2</h3>
+    <p>Stata 手冊示範 <code>teffects psmatch</code> 用的資料：4,642 個新生兒，看媽媽懷孕時有沒有抽菸（處理），對出生體重（結果）的影響，資料取自 Cattaneo（2010）。電腦要連網，一行就能載入：</p>
+<pre><code>webuse cattaneo2, clear
+teffects psmatch (bweight) (mbsmoke mmarried c.mage##c.mage fbaby medu)</code></pre>
+    <p>條件是媽媽有沒有結婚、年齡（含平方）、是不是第一胎、教育程度。手冊示範的是 ATE；想跟本頁一樣算 ATT，就在最後加 <code>, atet</code>。這份是真實資料，沒有「真正的效果」可以對答案，但可以對照官方手冊的輸出，檢查自己有沒有跑對。</p>
+
+    <h3>補充 4｜下一站 IV</h3>
+    <p>PSM 只處理得了看得到的條件。如果有重要的東西看不到、量不到，或是 X 和 Y 互相影響，就要換一個方法：找一個只推 X 的「工具」。這就是下一頁的<a href="iv.html">工具變數（IV）</a>。</p>
+  </section>
+
+  <!-- ============ 參考資料 ============ -->
+  <section class="refs" id="refs">
+    <h2>參考資料</h2>
+    <p class="refs-note">文中的讀書會、健身房、薪水、12 戶農家、psm_farm.dta 都是教學用假設例子；論文的數字都來自下面列的論文。</p>
+    <ol>
+      <li>Pufahl, Andrea, and Christoph R. Weiss (2009). Evaluating the effects of farm programmes: results from propensity score matching. <i>European Review of Agricultural Economics</i>, Volume 36, Issue 1, pages 79–101.<span>第一關的經典案例（錨點文獻）</span></li>
+      <li>Pufahl, Andrea, and Christoph R. Weiss (2008). Evaluating the Effects of Farm Programs: Results from Propensity Score Matching. Paper prepared for the 107th EAAE Seminar "Modelling of Agricultural and Rural Development Policies", Sevilla, Spain, January 29–February 1, 2008.<span>2008 年研討會版本（2.2 倍、補充 1）</span></li>
+      <li>Rosenbaum, Paul R., and Donald B. Rubin (1983). The central role of the propensity score in observational studies for causal effects. <i>Biometrika</i>, Volume 70, Issue 1, pages 41–55.<span>傾向分數的來源</span></li>
+      <li>Dehejia, Rajeev H., and Sadek Wahba (1999). Causal effects in nonexperimental studies: Reevaluating the evaluation of training programs. <i>Journal of the American Statistical Association</i>, Volume 94, Issue 448, pages 1053–1062.<span>補充 2</span></li>
+      <li>LaLonde, Robert J. (1986). Evaluating the econometric evaluations of training programs with experimental data. <i>American Economic Review</i>, Volume 76, Issue 4, pages 604–620.<span>補充 2 的實驗資料</span></li>
+      <li>Abadie, Alberto, and Guido W. Imbens (2016). Matching on the estimated propensity score. <i>Econometrica</i>, Volume 84, Issue 2, pages 781–807.<span>teffects 的 AI 標準誤</span></li>
+      <li>Austin, Peter C. (2009). Balance diagnostics for comparing the distribution of baseline covariates between treatment groups in propensity-score matched samples. <i>Statistics in Medicine</i>, Volume 28, Issue 25, pages 3083–3107.<span>標準化差異 10% 的門檻</span></li>
+      <li>Rubin, Donald B. (2001). Using propensity scores to help design observational studies: Application to the tobacco litigation. <i>Health Services and Outcomes Research Methodology</i>, Volume 2, Issue 3–4, pages 169–188.<span>變異數比 0.5～2</span></li>
+      <li>Stuart, Elizabeth A. (2010). Matching methods for causal inference: A review and a look forward. <i>Statistical Science</i>, Volume 25, Issue 1, pages 1–21.<span>配對方法和平衡檢定的整理</span></li>
+      <li>Leuven, Edwin, and Barbara Sianesi (2003). PSMATCH2: Stata module to perform full Mahalanobis and propensity score matching, common support graphing, and covariate imbalance testing. Statistical Software Components S432001, Boston College Department of Economics.<span>psmatch2、pstest、psgraph</span></li>
+      <li>Cattaneo, Matias D. (2010). Efficient semiparametric estimation of multi-valued treatment effects under ignorability. <i>Journal of Econometrics</i>, Volume 155, Issue 2, pages 138–154.<span>補充 3 的 cattaneo2 資料</span></li>
+      <li>StataCorp (2019). <i>Stata Treatment-Effects Reference Manual, Release 16</i>. College Station, TX: Stata Press.<span>teffects psmatch、tebalance summarize、teffects overlap</span></li>
+    </ol>
+  </section>
+
+  <nav class="pager" aria-label="上一頁／下一頁">
+    <a class="next" href="iv.html" rel="next">下一頁：工具變數 IV →</a>
+  </nav>
+
+  <footer><a href="index.html">← 回學習筆記</a> · © 2026 · Built with GitHub Pages</footer>
+
+<script data-goatcounter="https://crab.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
